@@ -42,6 +42,10 @@ export interface Member {
   planId: string;
   trainerId: string;
   startedOn: Day;
+  /** First day of the unbroken run of plans the member is on now. Left out when they never had a gap. */
+  coveredFrom?: Day;
+  /** The day the oldest plan with money still due was sold. */
+  dueSince?: Day;
   expiresOn: Day;
   trainingDays: Weekday[];
   /** Under 18: no absence follow-up, no streaks, no progress tracking. */
@@ -58,7 +62,7 @@ export interface Member {
   measurements: Measurement[];
 }
 
-export type EnquirySource = "Walk-in" | "Website" | "Phone" | "Instagram";
+export type EnquirySource = "Walk-in" | "Website" | "Phone" | "Instagram" | "Referral" | "Google";
 
 export interface Enquiry {
   id: string;

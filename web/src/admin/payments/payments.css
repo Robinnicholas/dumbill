@@ -1,0 +1,10 @@
+.gym-payments__total {
+  align-self: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gym-payments__total strong {
+  color: var(--gym-text);
+  font-size: 18px;
+}

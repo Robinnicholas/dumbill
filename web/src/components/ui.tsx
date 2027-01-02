@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import type { Weight } from "@/lib/attention";
+import { plateLabel, type PlateUnit, type Weight } from "@/lib/attention";
 import { WEEK, weekdayName } from "@/lib/dates";
 import type { Weekday } from "@/lib/types";
 
@@ -25,13 +25,17 @@ const PLATE: Record<Weight, { fill: string; text: string }> = {
 };
 
 /** A weight plate. The heavier it is, the sooner somebody should act. */
-export function Plate({ weight, count, unit }: { weight: Weight; count: number; unit: string }) {
+export function Plate({ weight, count, unit }: { weight: Weight; count: number; unit: PlateUnit }) {
   const { fill, text } = PLATE[weight];
   return (
-    <svg viewBox="0 0 60 60" className="size-15 shrink-0" role="img" aria-label={count === 0 ? "Today" : `${count} ${unit}`}>
+    <svg viewBox="0 0 60 60" className="size-15 shrink-0" role="img" aria-label={plateLabel(count, unit)}>
       <circle cx="30" cy="30" r="30" fill={fill} />
       <circle cx="30" cy="30" r="25.5" fill="none" stroke={text} strokeOpacity="0.45" strokeWidth="1.25" />
-      {count === 0 ? (
+      {unit === "due" ? (
+        <text x="30" y="40" textAnchor="middle" fill={text} fontSize="28" fontWeight="800">
+          ₹
+        </text>
+      ) : count === 0 ? (
         <text x="30" y="34" textAnchor="middle" fill={text} fontSize="13" fontWeight="800">
           Today
         </text>

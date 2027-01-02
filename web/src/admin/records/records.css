@@ -1,0 +1,55 @@
+/* A record to read: a receipt, a plan sold, a check-in, a follow-up. */
+
+.gym-sheet {
+  max-width: 40rem;
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid var(--gym-line);
+  border-radius: var(--gym-radius);
+  background: var(--gym-surface);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.gym-sheet p {
+  margin: 0;
+}
+
+.gym-sheet dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.gym-sheet dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr);
+  gap: 4px 16px;
+}
+
+.gym-sheet dt {
+  color: var(--gym-muted);
+}
+
+.gym-sheet dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.gym-sheet dd .gym-note {
+  display: block;
+  font-weight: 400;
+}
+
+.gym-sheet ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gym-note.gym-sheet__note {
+  max-width: 40rem;
+  margin-top: 12px;
+}

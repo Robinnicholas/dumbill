@@ -1,0 +1,86 @@
+.gym-receipt__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 32px;
+}
+
+.gym-receipt__gym {
+  font-size: 20px;
+  font-stretch: 118%;
+  font-weight: 780;
+  letter-spacing: -0.02em;
+}
+
+.gym-receipt__number strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gym-receipt .gym-receipt__amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-block: 20px;
+  padding-block: 14px;
+  border-block: 1px solid var(--gym-line);
+}
+
+.gym-receipt__amount strong {
+  font-size: 30px;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+}
+
+@page receipt {
+  margin: 16mm;
+}
+
+/* On paper: black on white whatever the screen's theme, and only the receipt itself. */
+@media print {
+  html:has(.gym-receipt),
+  body:has(.gym-receipt),
+  body:has(.gym-receipt) :is(.template-default, .template-default__wrap),
+  .gym-receipt {
+    background: #fff;
+  }
+
+  /* The browser paints the paper's margins in the theme's colour scheme. */
+  html:has(.gym-receipt) {
+    color-scheme: light;
+  }
+
+  body:has(.gym-receipt) {
+    page: receipt;
+  }
+
+  /* Payload's frame is a grid with a column for the side menu. Without the menu, the page would land in that column. */
+  .template-default:has(.gym-receipt) {
+    display: block;
+    min-height: 0;
+  }
+
+  body:has(.gym-receipt) .template-default__nav-toggler-wrapper {
+    display: none;
+  }
+
+  .gym-page:has(.gym-receipt) {
+    padding: 0;
+  }
+
+  .gym-page:has(.gym-receipt) .gym-page__head {
+    display: none;
+  }
+
+  .gym-receipt {
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+
+  .gym-receipt,
+  .gym-receipt dt {
+    color: #000;
+  }
+}

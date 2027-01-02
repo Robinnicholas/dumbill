@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { gym } from "../config/gym.ts";
 import * as act from "./actions.ts";
-import { absenceOf, buildAttention, cameBack, restingMembers, waitingForReply } from "./attention.ts";
+import { absenceOf, buildAttention, cameBack, plateLabel, restingMembers, waitingForReply } from "./attention.ts";
 import { addDays, addMonths, diffDays } from "./dates.ts";
 import { seedState } from "./seed.ts";
 import { streakOf } from "./streak.ts";
@@ -109,6 +109,19 @@ describe("follow-up rules", () => {
     assert.deepEqual(buildAttention(state).map((i) => i.name), ["slipping", "tomorrow", "week", "owes"]);
   });
 
+  it("says on the plate what its number counts", () => {
+    const plate = (over: Partial<Member>, today: Day = FRI) => {
+      const [item] = buildAttention(gymWith(member({ visits: [FRI], ...over }), today));
+      return [plateLabel(item.count, item.unit), item.reason];
+    };
+    assert.equal(plate({}, addDays(FRI, 4))[0], "4 days away");
+    assert.equal(plate({ expiresOn: addDays(FRI, 7) })[0], "7 days left");
+    assert.equal(plate({ expiresOn: FRI })[0], "Today");
+    assert.equal(plate({ expiresOn: addDays(FRI, -1) })[0], "1 day over");
+    assert.deepEqual(plate({ dueAmount: 6500, dueSince: addDays(FRI, -324) }), ["Money due", "₹6,500 still to pay after 324 days."]);
+    assert.deepEqual(plate({ dueAmount: 500, dueSince: FRI }), ["Money due", "₹500 still to pay."]);
+  });
+
   it("gives each expiry notice once", () => {
     const m = member({ visits: [FRI], expiresOn: addDays(FRI, 7) });
     assert.deepEqual(kinds(m, FRI), ["expiry"]);
@@ -200,6 +213,106 @@ describe("actions", () => {
     assert.equal(buildAttention(call)[0].kind, "task");
   });
 
+  it("brings a member back tomorrow when nobody picked up", () => {
+    const base = gymWith(member({ visits: [addDays(FRI, -12)] }), FRI);
+    assert.deepEqual(kinds(base.members[0], FRI), ["call"]);
+    const called = act.logContact(base, "m1", { kind: "call", channel: "call" });
+    assert.deepEqual(buildAttention(called), [], "a call that was answered settles this step");
+    const unanswered = act.tryAgainTomorrow(act.recordReply(called, "m1", "no-answer"), "m1");
+    assert.deepEqual(buildAttention(unanswered), [], "off the list for today");
+    assert.deepEqual(buildAttention({ ...unanswered, today: addDays(FRI, 1) }).map((i) => i.kind), ["call"]);
+  });
+
+  it("brings a missed-day call back tomorrow when nobody picked up", () => {
+    const base = gymWith(member({ visits: [addDays(FRI, -4)] }), FRI);
+    assert.deepEqual(kinds(base.members[0], FRI), ["missed"]);
+    const called = act.logContact(base, "m1", { kind: "missed", channel: "call" });
+    const unanswered = act.tryAgainTomorrow(act.recordReply(called, "m1", "no-answer"), "m1");
+    assert.deepEqual(buildAttention(unanswered), []);
+    assert.deepEqual(buildAttention({ ...unanswered, today: addDays(FRI, 1) }).map((i) => i.kind), ["missed"]);
+    assert.deepEqual(buildAttention({ ...called, today: addDays(FRI, 1) }), [], "an answered call settles the week");
+  });
+
+  it("waits after a message nobody answered, and then goes on to the next step", () => {
+    const base = gymWith(member({ visits: [FRI] }), addDays(FRI, 4));
+    assert.deepEqual(buildAttention(base).map((i) => [i.kind, i.channel]), [["missed", "message"]]);
+    const sent = act.logContact(base, "m1", { kind: "missed", channel: "message" });
+    const unanswered = act.tryAgainTomorrow(act.recordReply(sent, "m1", "no-answer"), "m1");
+    for (const away of [4, 5, 6]) {
+      const state = { ...unanswered, today: addDays(FRI, away) };
+      assert.deepEqual(buildAttention(state), [], `${away} days away`);
+      assert.equal(waitingForReply(state).length, 1, `${away} days away`);
+    }
+    // A week away is a new step, so it does not wait for the week between two light messages.
+    const week = act.logContact({ ...unanswered, today: addDays(FRI, 7) }, "m1", { kind: "week", channel: "message" });
+    assert.deepEqual(buildAttention({ ...unanswered, today: addDays(FRI, 7) }).map((i) => [i.kind, i.channel]), [["week", "message"]]);
+    const still = act.tryAgainTomorrow(act.recordReply(week, "m1", "no-answer"), "m1");
+    for (const away of [8, 9]) assert.deepEqual(buildAttention({ ...still, today: addDays(FRI, away) }), [], `${away} days away`);
+    assert.deepEqual(buildAttention({ ...still, today: addDays(FRI, 10) }).map((i) => i.kind), ["call"]);
+  });
+
+  it("counts a message nobody answered towards both limits", () => {
+    const message = (day: Day) => ({ day, kind: "missed" as const, channel: "message" as const, reply: "no-answer" as const });
+    const today = "2027-01-05";
+    assert.deepEqual(kinds(member({ visits: [FRI], contacts: [message("2026-12-30")] }), today), [], "one a week");
+    const twice = member({ visits: [FRI], contacts: [message("2026-12-10"), message("2026-12-20")] });
+    assert.equal(buildAttention(gymWith(twice, today))[0].channel, "call", "two in 30 days");
+    // A call nobody answered is no message: it holds nothing back.
+    const called = member({ visits: [FRI], contacts: [{ ...message("2027-01-04"), channel: "call" }] });
+    assert.deepEqual(kinds(called, today), ["missed"]);
+  });
+
+  it("does not repeat a plan-ending or money-due message because nobody answered it", () => {
+    const unanswered = { channel: "message" as const, reply: "no-answer" as const, day: FRI };
+    const ending = member({ visits: [FRI], expiresOn: addDays(FRI, 2), contacts: [{ ...unanswered, kind: "expiry", step: "3" }] });
+    assert.deepEqual(kinds(ending, addDays(FRI, 1)), []);
+    assert.deepEqual(kinds(ending, addDays(FRI, 2)), ["expiry"], "its last day is the next step");
+    const owing = member({ visits: [FRI], dueAmount: 500, contacts: [{ ...unanswered, kind: "dues" }] });
+    assert.deepEqual(kinds(owing, addDays(FRI, 1)), []);
+  });
+
+  it("puts an unanswered call-back off until tomorrow", () => {
+    const asked = act.recordReply(
+      act.logContact(gymWith(member({ visits: [FRI] }), FRI), "m1", { kind: "week", channel: "message" }),
+      "m1",
+      "call-me",
+    );
+    assert.deepEqual(buildAttention(asked).map((i) => i.kind), ["task"]);
+    const tried = act.recordReply(act.logContact(asked, "m1", { kind: "task", channel: "call" }), "m1", "no-answer");
+    assert.deepEqual(buildAttention(tried), []);
+    assert.deepEqual(buildAttention({ ...tried, today: addDays(FRI, 1) }).map((i) => i.kind), ["task"]);
+  });
+
+  it("words a lead's follow-up by the day of the free trial", () => {
+    const lead = { id: "e1", name: "Asha K", phone: "5550000203", goal: "General fitness", source: "Walk-in" as const, createdOn: addDays(FRI, -4), followUpOn: FRI, status: "open" as const };
+    const row = (trialOn?: Day) => buildAttention({ ...gymWith(member({ visits: [FRI] }), FRI), enquiries: [{ ...lead, trialOn }] })[0];
+    assert.match(row().message, /Which day suits you/);
+    assert.match(row(addDays(FRI, -1)).reason, /Did they come/);
+    assert.match(row(addDays(FRI, -1)).message, /How did it go/);
+    assert.match(row(FRI).reason, /^Free trial today/);
+    assert.match(row(addDays(FRI, 2)).message, /See you there/);
+  });
+
+  it("keeps a plan-ending or money-due reminder open after an unanswered call", () => {
+    const ending = member({ visits: [FRI], expiresOn: addDays(FRI, 2), dueAmount: 500 });
+    const called = act.logContact(gymWith(ending, FRI), "m1", { kind: "expiry", channel: "call", step: "3" });
+    assert.deepEqual(buildAttention(called).map((i) => i.kind), ["dues"]);
+    assert.deepEqual(buildAttention(act.recordReply(called, "m1", "no-answer")).map((i) => i.kind), ["expiry"]);
+  });
+
+  it("does not count time without a plan as time away", () => {
+    const lapsed = member({ visits: ["2026-02-18"], startedOn: "2026-01-05" });
+    assert.equal(absenceOf(lapsed, FRI).level, "manager");
+    const rejoined = { ...lapsed, coveredFrom: addDays(FRI, -1) };
+    assert.deepEqual(absenceOf(rejoined, FRI), { daysAway: 2, missed: [], level: null });
+    assert.equal(absenceOf(rejoined, addDays(FRI, 4)).level, "missed");
+  });
+
+  it("counts money due from the day the unpaid plan was sold", () => {
+    const owing = member({ visits: [FRI], dueAmount: 500, startedOn: "2026-01-05", dueSince: addDays(FRI, -4) });
+    assert.equal(buildAttention(gymWith(owing, FRI))[0].count, 4);
+  });
+
   it("spots a number that is already in use", () => {
     const s = seedState(FRI);
     assert.equal(act.whoHasPhone(s, "5550000101"), "Arjun N");
@@ -219,6 +332,11 @@ describe("actions", () => {
     assert.equal(act.cleanPhone("+91 55500 00101"), "5550000101");
     assert.equal(act.cleanPhone("055500-00101"), "5550000101");
     assert.equal(act.cleanPhone("55500"), null);
+    // Ten digits that start with 91, and the marks a phone adds when a number is copied.
+    assert.equal(act.cleanPhone("91987 65432"), "9198765432");
+    assert.equal(act.cleanPhone("\u202a+91 98765\u00a000000\u202c"), "9876500000");
+    // Another country's number, also one that has ten digits with its code, and a number with words.
+    for (const other of ["+65 9123 4567", "+44 7700 900123", "447700900123", "98765 0000x", "98765 00000 Ravi"]) assert.equal(act.cleanPhone(other), null, other);
   });
 });
 

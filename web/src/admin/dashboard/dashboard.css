@@ -1,0 +1,800 @@
+/*
+ * The dashboard. Shared pieces come from styles/admin.css; only what the dashboard adds is here.
+ *
+ * Chart colours: one colour per meaning, the same in every chart. Joining is teal, renewing is
+ * violet, lapsing is copper, everything else is steel. They keep clear of the four plate colours,
+ * which mean urgency. Both sets were checked for colour-blind readers against their own card surface.
+ */
+
+:root {
+  --dash-new: #008f89;
+  --dash-renewal: #7a50b4;
+  --dash-lapsed: #b9652c;
+  --dash-other: #8b979c;
+  --dash-heat-1: #e3e6e6;
+  --dash-heat-2: #c3cacb;
+  --dash-heat-3: #9ea8ab;
+  --dash-heat-4: #66737a;
+  --dash-heat-5: #465158;
+  --dash-heat-6: #262e33;
+  --dash-on-light: #17191c;
+  --dash-on-dark: #ffffff;
+}
+
+html[data-theme="dark"] {
+  --dash-new: #14a69f;
+  --dash-renewal: #a07ade;
+  --dash-lapsed: #cf7a3e;
+  --dash-other: #7f8b90;
+  --dash-heat-1: #2f373c;
+  --dash-heat-2: #434e54;
+  --dash-heat-3: #5b676d;
+  --dash-heat-4: #8b979c;
+  --dash-heat-5: #b4bdc0;
+  --dash-heat-6: #e0e4e4;
+  --dash-on-light: #ffffff;
+  --dash-on-dark: #17191c;
+}
+
+/* Filters */
+
+.dash-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.dash-filters > .gym-field {
+  flex: 1 1 150px;
+  max-width: 220px;
+}
+
+.dash-dates {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.dash-dates .gym-field {
+  flex: 0 1 220px;
+}
+
+.dash-active {
+  align-items: center;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-chip {
+  min-height: 32px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
+/* In view wherever the page is scrolled to. Empty, and so invisible, unless new numbers are on their way. */
+.dash-status {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 10;
+  margin: 0;
+  transform: translateX(-50%);
+}
+
+.dash-status:not(:empty) {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--theme-elevation-900);
+  color: var(--theme-elevation-0);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.dash-body {
+  margin-top: 20px;
+  display: grid;
+  gap: var(--gym-gap);
+  transition: opacity 120ms ease-out;
+}
+
+.dash-body[aria-busy="true"] {
+  opacity: 0.5;
+}
+
+/* Headline numbers */
+
+.dash-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+/* Without revenue there are seven numbers, so four columns fill up evenly. */
+.dash-tiles--seven {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.dash-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+}
+
+.dash-tile--lead {
+  grid-column: span 2;
+}
+
+.dash-tile dd {
+  margin: 0;
+}
+
+.dash-tile__label {
+  color: var(--gym-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.dash-tile .dash-tile__value {
+  margin-block: 4px;
+  font-size: 28px;
+  font-stretch: 108%;
+  font-weight: 740;
+  font-feature-settings: "tnum" 0;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.dash-tile--lead .dash-tile__value {
+  font-size: clamp(38px, 2.4rem + 1vw, 52px);
+}
+
+.dash-tile__value a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole tile opens the list. */
+.dash-tile__value a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--gym-radius);
+  content: "";
+}
+
+.dash-tile:has(a:hover) {
+  border-color: var(--theme-elevation-400);
+}
+
+.dash-tile__value a:focus-visible {
+  outline: none;
+}
+
+.dash-tile__value a:focus-visible::after {
+  outline: 3px solid var(--gym-p20);
+  outline-offset: 2px;
+}
+
+.dash-tile__detail {
+  color: var(--gym-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.dash-arrow {
+  margin-right: 5px;
+}
+
+.dash-arrow--good {
+  color: var(--gym-p10-text);
+}
+
+.dash-arrow--bad {
+  color: var(--gym-p25-text);
+}
+
+.dash-arrow--open {
+  color: var(--gym-muted);
+}
+
+.dash-scope {
+  margin: 8px 0 0;
+  color: var(--gym-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Panels */
+
+.dash-main {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--gym-gap);
+}
+
+.dash-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gym-gap);
+  min-width: 0;
+}
+
+.dash-side > :last-child {
+  flex: 1;
+}
+
+.dash-pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gym-gap);
+}
+
+.dash-wide {
+  grid-column: 1 / -1;
+}
+
+.dash-panel {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.dash-panel__head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.dash-panel__head h2 {
+  line-height: 1.35;
+}
+
+.dash-panel__head .gym-note {
+  margin-top: 2px;
+}
+
+.dash-panel .dash-scope {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+/* Payload takes the focus ring off every plain link. */
+.dash-panel a:focus-visible:not(.dash-step) {
+  outline: 3px solid var(--gym-p20);
+  outline-offset: 2px;
+}
+
+.dash-more {
+  flex: none;
+  color: var(--gym-text);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--theme-elevation-300);
+  text-underline-offset: 4px;
+}
+
+.dash-more:hover,
+.dash-legend a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Act today */
+
+.dash-act {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-act__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding-block: 12px;
+  border-top: 1px solid var(--gym-line);
+}
+
+.dash-act__row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.dash-act__text p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.dash-act__text .gym-note {
+  font-size: 13px;
+}
+
+.dash-act__name {
+  color: var(--gym-text);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dash-act__name:hover {
+  text-decoration: underline;
+}
+
+@container (max-width: 420px) {
+  .dash-act__row {
+    align-items: start;
+  }
+
+  .dash-act__button {
+    grid-column: 2 / -1;
+    margin-top: 6px;
+  }
+}
+
+@container (min-width: 760px) {
+  .dash-act {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+
+  .dash-act__row:nth-child(2) {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* Insights */
+
+.dash-insights,
+.dash-insights ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-insights {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.dash-insights li {
+  padding-left: 14px;
+  border-left: 2px solid var(--theme-elevation-250);
+}
+
+.dash-insights .dash-scope {
+  margin: 4px 0 6px;
+  padding: 0 0 0 16px;
+}
+
+/* Column charts */
+
+.dash-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.dash-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-legend a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--theme-elevation-300);
+  text-underline-offset: 4px;
+}
+
+.dash-key {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.dash-line {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  margin-right: 7px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.dash-key--new { background: var(--dash-new); }
+.dash-key--renewal { background: var(--dash-renewal); }
+.dash-key--other { background: var(--dash-other); }
+.dash-key--lapsed { background: var(--dash-lapsed); }
+
+.dash-fill--new { fill: var(--dash-new); }
+.dash-fill--renewal { fill: var(--dash-renewal); }
+.dash-fill--other { fill: var(--dash-other); }
+.dash-fill--lapsed { fill: var(--dash-lapsed); }
+
+.dash-plot {
+  position: relative;
+}
+
+.dash-plot svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.dash-grid {
+  stroke: var(--theme-elevation-100);
+}
+
+.dash-axis {
+  stroke: var(--theme-elevation-300);
+}
+
+.dash-tick {
+  fill: var(--gym-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The outline in the card's colour keeps gridlines from running through the figure. */
+.dash-value {
+  fill: var(--gym-text);
+  stroke: var(--gym-surface);
+  stroke-width: 4px;
+  paint-order: stroke;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.dash-hover {
+  fill: var(--theme-elevation-100);
+  opacity: 0.7;
+}
+
+.dash-hit {
+  fill: transparent;
+}
+
+.dash-quiet {
+  pointer-events: none;
+}
+
+.dash-step,
+.dash-cell {
+  outline: none;
+}
+
+.dash-step:focus-visible .dash-hit {
+  stroke: var(--gym-p20);
+  stroke-width: 2;
+}
+
+.dash-tip {
+  position: absolute;
+  top: 8px;
+  z-index: 2;
+  width: max-content;
+  max-width: 190px;
+  padding: 8px 10px;
+  border: 1px solid var(--gym-line);
+  border-radius: 8px;
+  background: var(--theme-elevation-0);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.14);
+  font-size: 13px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.dash-tip p {
+  margin: 0 0 4px;
+  color: var(--gym-muted);
+  font-size: 12px;
+}
+
+.dash-tip dl {
+  margin: 0;
+}
+
+.dash-tip dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.dash-tip dt {
+  color: var(--gym-muted);
+}
+
+.dash-tip dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The same numbers as a table */
+
+.dash-table {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.dash-table summary {
+  width: fit-content;
+  color: var(--gym-muted);
+  cursor: pointer;
+}
+
+.dash-table__scroll {
+  max-height: 320px;
+  margin-top: 8px;
+  overflow: auto;
+}
+
+.dash-table tbody th {
+  color: var(--gym-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dash-table td,
+.dash-table th {
+  padding: 6px 10px;
+}
+
+/* Horizontal bars */
+
+/* One grid for the whole list, so every bar starts at the same place and shares one scale. */
+.dash-bars {
+  display: grid;
+  grid-template-columns: minmax(84px, auto) minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-bars li,
+.dash-bars__row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+
+.dash-bars__row {
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--gym-text);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+a.dash-bars__row:hover {
+  background: var(--theme-elevation-100);
+}
+
+.dash-bars__plot {
+  display: block;
+}
+
+.dash-bars__bar {
+  display: block;
+  height: 14px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+}
+
+.dash-bars__bar--none {
+  visibility: hidden;
+}
+
+.dash-bars__all {
+  fill: var(--dash-other);
+}
+
+.dash-bars__joined {
+  fill: var(--dash-new);
+}
+
+.dash-bars__gap {
+  stroke: var(--gym-surface);
+  stroke-width: 2;
+}
+
+.dash-bars__text {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-bars__text strong {
+  font-weight: 650;
+}
+
+.dash-bars__text span {
+  min-width: 5ch;
+  color: var(--gym-muted);
+  text-align: right;
+}
+
+@container (max-width: 460px) {
+  .dash-bars {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .dash-bars__plot {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+.dash-lost {
+  margin: 10px 0 0;
+  color: var(--gym-muted);
+  font-size: 13px;
+}
+
+.dash-key--inline {
+  display: inline-block;
+}
+
+/* Busy hours */
+
+.dash-cell__fill { fill: var(--theme-elevation-50); }
+
+.dash-cell text {
+  fill: var(--dash-on-light);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-cell--1 .dash-cell__fill { fill: var(--dash-heat-1); }
+.dash-cell--2 .dash-cell__fill { fill: var(--dash-heat-2); }
+.dash-cell--3 .dash-cell__fill { fill: var(--dash-heat-3); }
+.dash-cell--4 .dash-cell__fill { fill: var(--dash-heat-4); }
+.dash-cell--5 .dash-cell__fill { fill: var(--dash-heat-5); }
+.dash-cell--6 .dash-cell__fill { fill: var(--dash-heat-6); }
+
+.dash-cell--4 text,
+.dash-cell--5 text,
+.dash-cell--6 text {
+  fill: var(--dash-on-dark);
+}
+
+.dash-cell:hover .dash-cell__fill,
+.dash-cell:focus-visible .dash-cell__fill {
+  stroke: var(--gym-text);
+  stroke-width: 2;
+}
+
+.dash-scale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  margin-top: 10px;
+  color: var(--gym-muted);
+  font-size: 12px;
+}
+
+.dash-scale i {
+  width: 16px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.dash-scale span:first-child { margin-right: 5px; }
+.dash-scale span:last-child { margin-left: 5px; }
+
+.dash-scale .dash-cell--1 { background: var(--dash-heat-1); }
+.dash-scale .dash-cell--2 { background: var(--dash-heat-2); }
+.dash-scale .dash-cell--3 { background: var(--dash-heat-3); }
+.dash-scale .dash-cell--4 { background: var(--dash-heat-4); }
+.dash-scale .dash-cell--5 { background: var(--dash-heat-5); }
+.dash-scale .dash-cell--6 { background: var(--dash-heat-6); }
+
+/* Narrower screens */
+
+@media (max-width: 1200px) {
+  .dash-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dash-side {
+    flex-direction: row;
+  }
+
+  .dash-side > * {
+    flex: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .dash-pairs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dash-side {
+    flex-direction: column;
+  }
+
+  .dash-tiles,
+  .dash-tiles--seven {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .dash-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-filters > .gym-field {
+    max-width: none;
+  }
+
+  .dash-dates {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+
+  .dash-dates .gym-btn {
+    grid-column: 1 / -1;
+  }
+
+  .dash-tile {
+    padding: 12px;
+  }
+
+  .dash-tile .dash-tile__value {
+    font-size: 24px;
+  }
+
+  .dash-tile--lead .dash-tile__value {
+    font-size: 38px;
+  }
+
+  .dash-chip {
+    min-height: 40px;
+  }
+
+  /* The rest are one tap away, under "All follow-ups". */
+  .dash-act__row:nth-child(n + 6) {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dash-plot path,
+  .dash-bars__bar rect,
+  .dash-cell__fill,
+  .dash-key,
+  .dash-line,
+  .dash-scale i {
+    forced-color-adjust: none;
+  }
+}

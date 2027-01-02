@@ -3,14 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3310",
+    "dev": "next dev -p 3310 -H 127.0.0.1",
     "build": "next build",
-    "start": "next start -p 3310",
+    "start": "next start -p 3310 -H 127.0.0.1",
     "lint": "eslint",
-    "test": "node --test \"src/lib/*.test.ts\""
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test \"src/lib/*.test.ts\" && node --test --test-concurrency=1 \"tests/*.test.ts\"",
+    "payload": "payload",
+    "migrate": "payload migrate",
+    "seed": "node --env-file=.env src/seed/index.ts",
+    "check:numbers": "node --env-file=.env checks/dashboard-numbers.ts"
   },
   "dependencies": {
+    "@payloadcms/db-postgres": "3.97.0",
+    "@payloadcms/next": "3.97.0",
+    "@payloadcms/ui": "3.97.0",
+    "graphql": "^16.16.0",
     "next": "16.5.3",
+    "payload": "3.97.0",
     "qrcode.react": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

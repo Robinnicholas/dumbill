@@ -9,7 +9,7 @@ import {
   weekdayName,
   weekdayOf,
 } from "./dates.ts";
-import type { AbsenceLevel, ContactKind, Day, GymState, Member } from "./types.ts";
+import type { AbsenceLevel, Contact, ContactKind, Day, GymState, Member } from "./types.ts";
 
 // The follow-up ladder. These numbers are a proposal to test in the trial, not a proven standard.
 const WEEK_AWAY = 7;
@@ -17,7 +17,7 @@ const CALL_AWAY = 10;
 const MANAGER_AWAY = 21;
 const MESSAGES_PER_30_DAYS = 2;
 
-const ABSENCE_KINDS: readonly ContactKind[] = ["missed", "week", "call", "manager"];
+export const ABSENCE_KINDS: readonly ContactKind[] = ["missed", "week", "call", "manager"];
 
 /** Heavier plate, more urgent. Same colours as competition plates. */
 export type Weight = 10 | 15 | 20 | 25;
@@ -29,6 +29,14 @@ const LEVEL_WEIGHT: Record<AbsenceLevel, Weight> = {
   manager: 25,
 };
 
+export type PlateUnit = "away" | "left" | "over" | "waiting" | "due";
+
+/** A plate in words, for people who cannot see it. */
+export function plateLabel(count: number, unit: PlateUnit): string {
+  if (unit === "due") return "Money due";
+  return count === 0 ? "Today" : `${plural(count, "day")} ${unit}`;
+}
+
 export interface AttentionItem {
   key: string;
   subject: { type: "member" | "enquiry"; id: string };
@@ -36,8 +44,9 @@ export interface AttentionItem {
   step?: string;
   taskId?: string;
   weight: Weight;
+  /** Days, and what they count: "away", "left", "over" or "waiting". Money due shows a rupee sign instead. */
   count: number;
-  unit: string;
+  unit: PlateUnit;
   name: string;
   phone: string;
   reason: string;
@@ -49,6 +58,14 @@ export interface AttentionItem {
 
 const DESK = { id: "desk", name: "Front desk" };
 const OWNER = { id: "owner", name: "Owner" };
+
+/** Where the gym's name and its trainers come from: the config file here, the database in the back office. */
+export interface Names {
+  gym: string;
+  trainer(id: string): { id: string; name: string };
+}
+
+const CONFIG_NAMES: Names = { gym: gym.name, trainer: trainerOf };
 
 export function firstName(name: string): string {
   return name.split(" ")[0];
@@ -65,8 +82,18 @@ export interface Absence {
   level: AbsenceLevel | null;
 }
 
+/**
+ * A call that nobody picked up changes nothing: the reason to get in touch still stands. A message does count, whatever
+ * was noted about it: the member has it, so they get time to answer and not the same message again.
+ */
+function counts(contact: Contact): boolean {
+  return contact.channel === "message" || contact.reply !== "no-answer";
+}
+
 export function absenceOf(member: Member, today: Day): Absence {
   let since = member.visits.at(-1) ?? addDays(member.startedOn, -1);
+  // Time without a plan is not time away: someone who rejoins after a gap starts afresh.
+  if (member.coveredFrom && addDays(member.coveredFrom, -1) > since) since = addDays(member.coveredFrom, -1);
   for (const p of member.pauses) {
     if (p.until < today && p.until > since) since = p.until;
   }
@@ -99,7 +126,7 @@ export function canFollowUp(member: Member, today: Day): boolean {
   );
 }
 
-function absenceItem(member: Member, today: Day): AttentionItem | null {
+function absenceItem(member: Member, today: Day, names: Names): AttentionItem | null {
   if (!canFollowUp(member, today)) return null;
   if (member.snoozedUntil && member.snoozedUntil >= today) return null;
 
@@ -108,9 +135,9 @@ function absenceItem(member: Member, today: Day): AttentionItem | null {
 
   const contacts = member.contacts.filter((c) => ABSENCE_KINDS.includes(c.kind));
   const lastSeen = addDays(today, -daysAway);
-  if (contacts.some((c) => c.kind === level && c.day >= lastSeen)) return null;
-  // One light message a week at most.
-  if (level === "missed" && contacts.some((c) => diffDays(today, c.day) < 7)) return null;
+  if (contacts.some((c) => c.kind === level && c.day >= lastSeen && counts(c))) return null;
+  // One light message a week at most. The later levels are new steps and do not wait for it.
+  if (level === "missed" && contacts.some((c) => diffDays(today, c.day) < 7 && counts(c))) return null;
 
   const recentMessages = contacts.filter(
     (c) => c.channel === "message" && diffDays(today, c.day) < 30,
@@ -118,7 +145,7 @@ function absenceItem(member: Member, today: Day): AttentionItem | null {
   const byPhone =
     level === "call" || level === "manager" || recentMessages >= MESSAGES_PER_30_DAYS;
 
-  const trainer = trainerOf(member.trainerId);
+  const trainer = names.trainer(member.trainerId);
   const usual = `Usually trains ${listWeekdays(member.trainingDays)}.`;
   const reason =
     level === "missed"
@@ -129,8 +156,8 @@ function absenceItem(member: Member, today: Day): AttentionItem | null {
   const options = "Reply 1 if you're coming, 2 to pause your plan, 3 if you'd like a call.";
   const message =
     level === "missed"
-      ? `Hi ${first}, your next training day is ${nextTrainingDay(member, today)}. Shall I keep your workout ready? ${options} ${trainer.name}, ${gym.name}`
-      : `Hi ${first}, it's ${trainer.name} from ${gym.name}. We haven't trained together for a while and I'd like to help you get going again. ${options}`;
+      ? `Hi ${first}, your next training day is ${nextTrainingDay(member, today)}. Shall I keep your workout ready? ${options} ${trainer.name}, ${names.gym}`
+      : `Hi ${first}, it's ${trainer.name} from ${names.gym}. We haven't trained together for a while and I'd like to help you get going again. ${options}`;
 
   return {
     key: `${member.id}:${level}`,
@@ -138,7 +165,7 @@ function absenceItem(member: Member, today: Day): AttentionItem | null {
     kind: level,
     weight: LEVEL_WEIGHT[level],
     count: daysAway,
-    unit: daysAway === 1 ? "day" : "days",
+    unit: "away",
     name: member.name,
     phone: member.phone,
     reason,
@@ -159,13 +186,13 @@ export function nextTrainingDay(member: Member, today: Day): string {
   return "this week";
 }
 
-function expiryItem(member: Member, today: Day): AttentionItem | null {
+function expiryItem(member: Member, today: Day, names: Names): AttentionItem | null {
   const left = diffDays(member.expiresOn, today);
   if (left > 7 || left < -14) return null;
 
   const step = left > 3 ? "7" : left > 0 ? "3" : left === 0 ? "0" : "after";
   const sent = member.contacts.some(
-    (c) => c.kind === "expiry" && c.step === step && diffDays(today, c.day) <= 14,
+    (c) => c.kind === "expiry" && c.step === step && diffDays(today, c.day) <= 14 && counts(c),
   );
   if (sent) return null;
 
@@ -178,7 +205,7 @@ function expiryItem(member: Member, today: Day): AttentionItem | null {
     step,
     weight: left > 0 ? 10 : 15,
     count: Math.abs(left),
-    unit: Math.abs(left) === 1 ? "day" : "days",
+    unit: left < 0 ? "over" : "left",
     name: member.name,
     phone: member.phone,
     reason:
@@ -191,27 +218,28 @@ function expiryItem(member: Member, today: Day): AttentionItem | null {
     who: DESK,
     channel: "message",
     // Kept neutral. "Renew now" wording is likely to be billed by WhatsApp as marketing.
-    message: `Hi ${first}, your ${gym.name} membership ${left < 0 ? "ended" : "ends"} on ${date}.`,
+    message: `Hi ${first}, your ${names.gym} membership ${left < 0 ? "ended" : "ends"} on ${date}.`,
   };
 }
 
-function duesItem(member: Member, today: Day): AttentionItem | null {
+function duesItem(member: Member, today: Day, names: Names): AttentionItem | null {
   if (member.dueAmount <= 0) return null;
-  if (member.contacts.some((c) => c.kind === "dues" && diffDays(today, c.day) < 7)) return null;
+  if (member.contacts.some((c) => c.kind === "dues" && diffDays(today, c.day) < 7 && counts(c))) return null;
+  const owedFor = diffDays(today, member.dueSince ?? member.startedOn);
   return {
     key: `${member.id}:dues`,
     subject: { type: "member", id: member.id },
     kind: "dues",
     weight: 10,
-    count: diffDays(today, member.startedOn),
-    unit: "days",
+    count: owedFor,
+    unit: "due",
     name: member.name,
     phone: member.phone,
-    reason: `${rupees(member.dueAmount)} still to pay.`,
+    reason: `${rupees(member.dueAmount)} still to pay${owedFor > 0 ? ` after ${plural(owedFor, "day")}` : ""}.`,
     also: [],
     who: DESK,
     channel: "message",
-    message: `Hi ${firstName(member.name)}, ${rupees(member.dueAmount)} is due on your ${gym.name} membership. You can pay at the front desk.`,
+    message: `Hi ${firstName(member.name)}, ${rupees(member.dueAmount)} is due on your ${names.gym} membership. You can pay at the front desk.`,
   };
 }
 
@@ -225,15 +253,24 @@ function soonest(item: AttentionItem): number {
   return item.kind === "expiry" && item.step !== "after" ? item.count : -item.count;
 }
 
+function enquiryMessage({ name, trialOn }: GymState["enquiries"][number], today: Day, gym: string): string {
+  const hello = `Hi ${firstName(name)}`;
+  if (!trialOn) return `${hello}, thanks for asking about ${gym}. Your first session is free. Which day suits you this week?`;
+  if (trialOn >= today) return `${hello}, your free session at ${gym} is on ${longDay(trialOn)}. See you there.`;
+  return `${hello}, your free session at ${gym} was set for ${longDay(trialOn)}. How did it go? If you could not come, which day suits you this week?`;
+}
+
 /** One list, one row per person, heaviest first. */
-export function buildAttention(state: GymState): AttentionItem[] {
+export function buildAttention(state: GymState, names: Names = CONFIG_NAMES): AttentionItem[] {
   const { today } = state;
   const rows: AttentionItem[] = [];
 
   for (const member of state.members) {
     const items: AttentionItem[] = [];
+    // Nobody picked up: the call-back is for tomorrow.
+    const triedToday = member.contacts.some((c) => c.kind === "task" && c.day === today && c.reply === "no-answer");
     for (const task of state.tasks) {
-      if (task.done || task.memberId !== member.id) continue;
+      if (task.done || task.memberId !== member.id || triedToday) continue;
       const waiting = diffDays(today, task.createdOn);
       items.push({
         key: `task:${task.id}`,
@@ -242,17 +279,17 @@ export function buildAttention(state: GymState): AttentionItem[] {
         taskId: task.id,
         weight: 20,
         count: waiting,
-        unit: waiting === 1 ? "day" : "days",
+        unit: "waiting",
         name: member.name,
         phone: member.phone,
         reason: task.text,
         also: [],
-        who: trainerOf(task.trainerId),
+        who: names.trainer(task.trainerId),
         channel: "call",
         message: "",
       });
     }
-    const found = [absenceItem(member, today), expiryItem(member, today), duesItem(member, today)];
+    const found = [absenceItem(member, today, names), expiryItem(member, today, names), duesItem(member, today, names)];
     for (const item of found) if (item) items.push(item);
     if (items.length === 0) continue;
 
@@ -271,16 +308,18 @@ export function buildAttention(state: GymState): AttentionItem[] {
       kind: "enquiry",
       weight: late > 0 ? 15 : 10,
       count: waiting,
-      unit: waiting === 1 ? "day" : "days",
+      unit: "waiting",
       name: enquiry.name,
       phone: enquiry.phone,
       reason: enquiry.trialOn
-        ? `Free trial was set for ${shortDay(enquiry.trialOn)}. Did they come?`
+        ? enquiry.trialOn < today
+          ? `Free trial was set for ${shortDay(enquiry.trialOn)}. Did they come?`
+          : `Free trial ${enquiry.trialOn === today ? "today" : `on ${shortDay(enquiry.trialOn)}`}.`
         : `New enquiry, ${enquiry.source.toLowerCase()}. Goal: ${enquiry.goal.toLowerCase()}.`,
       also: [],
       who: DESK,
       channel: "message",
-      message: `Hi ${firstName(enquiry.name)}, thanks for asking about ${gym.name}. Your first session is free. Which day suits you this week?`,
+      message: enquiryMessage(enquiry, today, names.gym),
     });
   }
 
@@ -316,12 +355,12 @@ export function cameBack(state: GymState): { contacted: number; returned: number
   return { contacted, returned };
 }
 
-/** Messaged in the last week, no answer noted, not seen since and no next step due yet. */
+/** Messaged in the last week, no answer yet, not seen since and no next step due yet. */
 export function waitingForReply(state: GymState): Member[] {
   return state.members.filter((m) => {
-    if (absenceItem(m, state.today)) return false;
+    if (absenceItem(m, state.today, CONFIG_NAMES)) return false;
     const last = m.contacts.at(-1);
-    if (!last || last.channel !== "message" || last.reply) return false;
+    if (!last || last.channel !== "message" || (last.reply && last.reply !== "no-answer")) return false;
     if (!ABSENCE_KINDS.includes(last.kind) || !canFollowUp(m, state.today)) return false;
     const lastVisit = m.visits.at(-1);
     return diffDays(state.today, last.day) < 7 && (!lastVisit || lastVisit < last.day);

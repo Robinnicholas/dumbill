@@ -14,12 +14,13 @@ import type {
 // Every change is a plain function from one state to the next, so the same rules
 // can move behind Payload later without touching the screens.
 
-/** Keeps the 10 digits of an Indian mobile number, dropping spaces and a +91 or 0 prefix. */
+/**
+ * The 10 digits of an Indian mobile number, typed with or without 0, 91 or +91 in front and with any spaces or
+ * dashes. Null for anything else: letters, or another country's code, mean it is not such a number.
+ */
 export function cleanPhone(input: string): string | null {
-  let digits = input.replace(/\D/g, "");
-  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
-  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
-  return digits.length === 10 ? digits : null;
+  const typed = input.replace(/[^\p{L}\p{N}+]/gu, "");
+  return /^(?:\+?91|0)?(\d{10})$/.exec(typed)?.[1] ?? null;
 }
 
 export function formatPhone(phone: string): string {
@@ -207,7 +208,7 @@ export function recordReply(
   return next;
 }
 
-/** Nobody picked up: off today's list, back tomorrow. */
+/** No answer: off today's list. Whether they are back tomorrow is up to the rules in attention.ts. */
 export function tryAgainTomorrow(state: GymState, memberId: string): GymState {
   return editMember(state, memberId, (m) => ({ ...m, snoozedUntil: state.today }));
 }
