@@ -53,7 +53,7 @@ A filter changes only the numbers it can apply to. A number or panel that the ch
 | Money due; plans ending in 7 and 30 days | no: always as of today | yes | yes | yes | no |
 | Busy hours | yes | yes | yes | yes | no |
 
-In every row but the leads row, "lead source" means the member's lead source. The line "people to follow up today" takes no filter: it is the whole follow-up list.
+In every row but the leads row, "lead source" means the member's lead source. The number on the button "Follow-ups" takes no filter: it is the whole follow-up list.
 
 ## Headline numbers
 

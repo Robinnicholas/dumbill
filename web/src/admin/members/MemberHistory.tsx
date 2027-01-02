@@ -19,24 +19,29 @@ export function FollowUpLog({ page: { followUps, gym, member } }: { page: Member
       {followUps.length === 0 ? (
         <p className="gym-note">None so far.</p>
       ) : (
-        <>
-          <ul className="gym-log">
-            {followUps.map((contact) => (
-              <li key={contact.id}>
-                {labelOf(CONTACT_KIND_OPTIONS, contact.kind)}
-                {contact.reply ? `: ${labelOf(REPLY_OPTIONS, contact.reply)}` : null}
-                <span className="gym-note gym-member__sub">
-                  {labelOf(CHANNEL_OPTIONS, contact.channel)}, {longDay(contact.day)}
-                  {contact.by ? `, ${gym.names.trainer(idOf(contact.by)).name}` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
+        <ul className="gym-log">
+          {followUps.map((contact) => (
+            <li key={contact.id}>
+              {labelOf(CONTACT_KIND_OPTIONS, contact.kind)}
+              {contact.reply ? `: ${labelOf(REPLY_OPTIONS, contact.reply)}` : null}
+              <span className="gym-note gym-member__sub">
+                {labelOf(CHANNEL_OPTIONS, contact.channel)}, {longDay(contact.day)}
+                {contact.by ? `, ${gym.names.trainer(idOf(contact.by)).name}` : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="gym-row">
+        <Link className="gym-link" href={`/admin/collections/tasks/create?member=${member.id}`}>
+          Add a call-back
+        </Link>
+        {followUps.length > 0 ? (
           <Link className="gym-link" href={listLink("contacts", [["member", "equals", member.id]])}>
             All follow-ups
           </Link>
-        </>
-      )}
+        ) : null}
+      </div>
     </>
   );
 }

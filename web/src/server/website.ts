@@ -9,12 +9,14 @@ import { oneOf, record, Refused, text } from "./input.ts";
 import { takeTurns } from "./locks.ts";
 import { whoHasPhone } from "./phones.ts";
 
-// The free-session form on the public website. Anybody can send it, so it does one thing only: it adds a new lead to
-// the gym this website belongs to. It gives the same answer whether or not the number is known already, so that nobody
-// can use it to find out who trains here.
+// The free-session form on the public website. Anybody can send it, so it does one thing only: it puts somebody on the
+// call list of the gym this website belongs to, as a new lead or, when a member has the number, as a call-back. It gives
+// the same answer whether or not the number is known already, so that nobody can use it to find out who trains here.
 
 /** Somebody who fills the form in by machine gets this far in one day. No gym gets as many real requests. */
 export const MOST_A_DAY = 100;
+
+const CALL_BACK = "Asked for a free session on the website.";
 
 const CALL_US = `We could not take this down. Please call us on ${site.phone}.`;
 
@@ -29,11 +31,21 @@ async function gymOfWebsite(db: Db): Promise<string | null> {
   return gyms.length === 1 ? gyms[0].id : null;
 }
 
+/**
+ * A name ends up in the WhatsApp message that the desk sends, and the visitor also chose the number it goes to. So only
+ * what names are made of gets through: letters of any script, and never a link or a second line.
+ */
+function visitorsName(value: unknown): string {
+  const name = text(value, "Your name", 80).replace(/\./g, ". ").replace(/\s+/g, " ").trim();
+  if (!/^[\p{L}\p{M}\u200c\u200d.'’ -]+$/u.test(name)) throw new Refused(400, "Enter your name in letters only.");
+  return name;
+}
+
 export async function askForTrial(req: PayloadRequest, input: unknown, today: Day = indiaDay()): Promise<{ ok: true }> {
   // Whoever sends this is a visitor, also when they are signed in to the back office of some gym.
   req.user = null;
   const body = record(input);
-  const name = text(body.name, "Your name", 80);
+  const name = visitorsName(body.name);
   const phone = cleanPhone(text(body.phone, "Your phone number", 30));
   if (!phone) throw new Refused(400, "Check your phone number. It needs 10 digits.");
   const goal = oneOf(body.goal, "Your goal", GOALS);
@@ -51,7 +63,14 @@ export async function askForTrial(req: PayloadRequest, input: unknown, today: Da
     );
     if (count >= MOST_A_DAY) throw new Refused(409, CALL_US);
 
+    // Lead and member before the phone number, as locks.ts says: somebody at the desk may be joining this lead right now.
+    await rows(db, sql`select id from leads where gym_id = ${gym}::uuid and phone = ${phone} and stage in ('new', 'contacted', 'trial') for update`);
+    const [member] = await rows<{ id: string; trainer: string }>(
+      db,
+      sql`select id, trainer_id as trainer from members where gym_id = ${gym}::uuid and phone = ${phone} for update`,
+    );
     if (await whoHasPhone(req, gym, phone)) {
+      if (member) await callBack(req, db, gym, member, today);
       // A lead who asks again is waiting for a call again.
       await rows(
         db,
@@ -67,6 +86,24 @@ export async function askForTrial(req: PayloadRequest, input: unknown, today: Da
       overrideAccess: true,
     });
     return { ok: true };
+  });
+}
+
+/** Puts a member on the follow-up list, unless a call-back is waiting for them already. */
+async function callBack(req: PayloadRequest, db: Db, gym: string, member: { id: string; trainer: string }, today: Day): Promise<void> {
+  const waiting = await rows(db, sql`select 1 from tasks where member_id = ${member.id}::uuid and not coalesce(done, false)`);
+  if (waiting.length > 0) return;
+  // For their trainer. Once that one has left, the owner takes it on.
+  const [who] = await rows<{ id: string }>(
+    db,
+    sql`select id from users where gym_id = ${gym}::uuid and active and (id = ${member.trainer}::uuid or role = 'owner')
+        order by id = ${member.trainer}::uuid desc, created_at limit 1`,
+  );
+  await req.payload.create({
+    collection: "tasks",
+    data: { gym, member: member.id, text: CALL_BACK, assignee: who.id, createdOn: today, done: false },
+    req,
+    overrideAccess: true,
   });
 }
 

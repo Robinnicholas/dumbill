@@ -364,11 +364,11 @@
 
 /* Room for a finger */
 @media (max-width: 768px) {
-  :is(.gym-page, .gym-member, .gym-dialog, .gym-filters) :is(.btn, .gym-chip) {
+  :is(.gym-page, .gym-overview, .gym-member, .gym-dialog, .gym-filters) :is(.btn, .gym-chip) {
     min-height: 40px;
   }
 
-  :is(.gym-page, .gym-member, .gym-dialog, .gym-filters) a.btn {
+  :is(.gym-page, .gym-overview, .gym-member, .gym-dialog, .gym-filters) a.btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;

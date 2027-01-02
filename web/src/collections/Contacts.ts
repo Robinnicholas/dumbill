@@ -16,7 +16,7 @@ export const Contacts: CollectionConfig = {
   labels: { singular: "Follow-up", plural: "Follow-up log" },
   admin: {
     useAsTitle: "member",
-    // Reached from a member's page. Left out of the menu and the dashboard's cards.
+    // Opened from a member's page, so not in the menu or on the dashboard's cards.
     group: false,
     defaultColumns: ["day", "member", "lead", "kind", "channel", "reply", "by"],
     listSearchableFields: ["member.name", "lead.name"],

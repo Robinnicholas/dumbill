@@ -1,6 +1,6 @@
 import { ValidationError, type CollectionConfig } from "payload";
 import { gymField, HEALTH_ROLES, idOf, MONEY_ROLES, ownGym, role, sameGym, setGym } from "../access/gym.ts";
-import { dayField } from "./fields.ts";
+import { dayField, memberAsked } from "./fields.ts";
 
 // Health data sits apart from the member record, so a whole role (front desk)
 // can be kept out of it with one collection rule.
@@ -8,7 +8,7 @@ export const Measurements: CollectionConfig = {
   slug: "measurements",
   admin: {
     useAsTitle: "member",
-    // Reached from a member's page. Left out of the menu and the dashboard's cards.
+    // Opened from a member's page, so not in the menu or on the dashboard's cards.
     group: false,
     defaultColumns: ["member", "day", "weightKg", "waistCm"],
     listSearchableFields: ["member.name"],
@@ -51,7 +51,7 @@ export const Measurements: CollectionConfig = {
       type: "ui",
       admin: { components: { Field: "/admin/records/MeasurementTitle#MeasurementTitle" }, disableListColumn: true },
     },
-    { name: "member", type: "relationship", relationTo: "members", required: true, index: true, filterOptions: sameGym, admin: { components: { Cell: "/admin/fields/NameCell#NameCell" } } },
+    { name: "member", type: "relationship", relationTo: "members", required: true, index: true, filterOptions: sameGym, defaultValue: memberAsked, admin: { components: { Cell: "/admin/fields/NameCell#NameCell" } } },
     dayField("day", { required: true }),
     { name: "weightKg", label: "Weight (kg)", type: "number", min: 20, max: 300 },
     { name: "waistCm", label: "Waist (cm)", type: "number", min: 30, max: 250 },

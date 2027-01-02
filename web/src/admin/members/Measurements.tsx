@@ -12,18 +12,28 @@ const ENOUGH_FOR_A_LINE = 3;
 export function Measurements({ page: { measurements, member } }: { page: MemberPage }) {
   const weight = readingsOf(measurements, "weightKg");
   const waist = readingsOf(measurements, "waistCm");
-  if (weight.length === 0 && waist.length === 0) return null;
 
   return (
     <>
-      <dl className="gym-facts">
-        <Latest label="Weight" unit="kg" readings={weight} />
-        <Latest label="Waist" unit="cm" readings={waist} />
-      </dl>
+      {measurements.length === 0 ? (
+        <p className="gym-note">None so far.</p>
+      ) : (
+        <dl className="gym-facts">
+          <Latest label="Weight" unit="kg" readings={weight} />
+          <Latest label="Waist" unit="cm" readings={waist} />
+        </dl>
+      )}
       {weight.length >= ENOUGH_FOR_A_LINE ? <WeightLine readings={weight} /> : null}
-      <Link className="gym-link" href={listLink("measurements", [["member", "equals", member.id]])}>
-        {measurements.length === 1 ? "See the measurement" : `All ${measurements.length} measurements`}
-      </Link>
+      <div className="gym-row">
+        <Link className="gym-link" href={`/admin/collections/measurements/create?member=${member.id}`}>
+          Add a measurement
+        </Link>
+        {measurements.length > 0 ? (
+          <Link className="gym-link" href={listLink("measurements", [["member", "equals", member.id]])}>
+            {measurements.length === 1 ? "See the measurement" : `All ${measurements.length} measurements`}
+          </Link>
+        ) : null}
+      </div>
     </>
   );
 }

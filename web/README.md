@@ -73,7 +73,7 @@ The three screens work on a phone-sized window, and in Payload's light and dark 
 - Staff log in with a role, and each gym sees only its own records through the screens, REST and GraphQL.
 - Joining, renewing, part payments, refunds, receipts with running numbers, pauses, check-ins, the follow-up log and call-backs. Each change is one database transaction.
 - The follow-up list, from the rules in `src/lib/attention.ts`.
-- The free-trial form on the website. It adds a lead to the gym whose name is the one in `src/config/gym.ts` (or to the only gym there is). A number that is already known adds nothing twice, and the visitor sees the same answer. It takes at most 100 new requests a day.
+- The free-trial form on the website. It adds a lead to the gym whose name is the one in `src/config/gym.ts` (or to the only gym there is). An open lead who asks again is due for a call today, and a member gets a call-back, one at a time. The visitor sees the same answer in every case. It takes at most 100 new leads a day.
 - Every dashboard number, from SQL in `src/server/reports.ts`. What each number means is written down in `../docs/metric-definitions.md`.
 
 **Not real, and not pretended:**
@@ -90,7 +90,7 @@ The demo is safe to show on this computer. These are still missing before a gym'
 
 - **The first gym.** Nobody can create a gym on the screens. Write a script that makes the gym and its owner in one step. While a gym has no staff yet, somebody who knows its id could register as its owner through Payload's "create first user" page.
 - **The website's own details.** The address, phone number, hours and prices in `src/config/gym.ts` are placeholders, so search engines are told not to list the site (`robots` in `src/app/(frontend)/layout.tsx`). Put in the real ones, then take that line out.
-- **Protection of the free-trial form.** Its daily limit keeps the lead list from filling up, but one person could use the limit up. Add a limit per network address.
+- **Protection of the free-trial form.** Its daily limit keeps the lead list from filling up, but one person could use the limit up. With a day's worth of made-up requests they could also find out whether one number is known. Add a limit per network address.
 - **Email.** The app sends none, so Payload's link "Forgot password?" is hidden and the owner sets new passwords under Staff.
 - **Its own web address in `csrf`** (`src/payload.config.ts`). The list holds this computer's addresses only. At any other address every save would be treated as signed out.
 - **A login cookie that only travels over https.** Payload does not mark it as secure by itself.

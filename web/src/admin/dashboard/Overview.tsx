@@ -9,6 +9,7 @@ import { dbOf } from "../../server/db.ts";
 import { canCompare, filtersToQuery, parseFilters, previousPeriod } from "../../server/filters.ts";
 import * as reports from "../../server/reports.ts";
 import { loadGymSettings, loadGymToday } from "../data.ts";
+import { BUTTON } from "../ui/button.ts";
 import { count, percent } from "../ui/format.ts";
 import { PageHead } from "../ui/Page.tsx";
 import { BarList } from "./BarList.tsx";
@@ -18,7 +19,7 @@ import { insightsFrom } from "./insights.ts";
 import { money, periodText } from "./labels.ts";
 import { dashboardLinks } from "./links.ts";
 import { type Loaded, Panel, Show } from "./Panel.tsx";
-import { Change, Tile } from "./Tiles.tsx";
+import { Change, ShowTiles, Tile } from "./Tiles.tsx";
 import { MemberFlowChart, RevenueChart } from "./TimeCharts.tsx";
 
 interface Props extends ServerProps {
@@ -87,21 +88,35 @@ export async function Overview({ payload, searchParams, user: signedIn }: Props)
 
   return (
     <div className="gym-overview">
-      <PageHead title={valueOf(settings)?.name ?? "Dashboard"} />
+      <PageHead
+        title={valueOf(settings)?.name ?? "Dashboard"}
+        // Payload starts with its side menu closed on most laptops and on phones. These two are needed all day.
+        actions={
+          <>
+            <Link className={BUTTON} href="/admin/follow-ups" prefetch={false}>
+              Follow-ups{toFollowUp > 0 ? ` (${count(toFollowUp)} today)` : ""}
+            </Link>
+            <Link className={BUTTON} href="/admin/check-in" prefetch={false}>
+              Check-in
+            </Link>
+          </>
+        }
+      />
       <FilterShell filters={filters} today={today} plans={valueOf(choices)?.plans ?? []} trainers={valueOf(choices)?.trainers ?? []}>
         <p>
           {periodText(filters)}
-          {comparable ? `, compared with ${periodText(previousPeriod(filters))}` : null}.{" "}
-          {toFollowUp > 0 ? (
-            <Link href="/admin/follow-ups" prefetch={false}>
-              {plural(toFollowUp, "person", "people")} to follow up today
-            </Link>
-          ) : null}
+          {comparable ? `, compared with ${periodText(previousPeriod(filters))}` : null}
         </p>
+
+        {"failed" in gymToday ? (
+          <p className="gym-error" role="alert">
+            Today&apos;s follow-ups could not be loaded. Reload the page.
+          </p>
+        ) : null}
 
         <dl className="dash-tiles">
           {moneyNumbers ? (
-            <Show of={moneyNumbers}>
+            <ShowTiles label="Revenue and money due" of={moneyNumbers}>
               {(numbers) => (
                 <Tile
                   label="Revenue"
@@ -112,9 +127,9 @@ export async function Overview({ payload, searchParams, user: signedIn }: Props)
                   {...shared}
                 />
               )}
-            </Show>
+            </ShowTiles>
           ) : null}
-          <Show of={people}>
+          <ShowTiles label="Members and leads" of={people}>
             {(numbers) => (
               <>
                 <Tile
@@ -155,7 +170,7 @@ export async function Overview({ payload, searchParams, user: signedIn }: Props)
                 )}
               </>
             )}
-          </Show>
+          </ShowTiles>
           {moneyNumbers && "value" in moneyNumbers ? (
             <Tile
               label="Money due"

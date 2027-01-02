@@ -8,7 +8,7 @@ export const Memberships: CollectionConfig = {
   labels: { singular: "Plan sold", plural: "Plans sold" },
   admin: {
     useAsTitle: "member",
-    // Reached from a member's page. Left out of the menu and the dashboard's cards.
+    // Opened from a member's page, so not in the menu or on the dashboard's cards.
     group: false,
     defaultColumns: ["member", "plan", "kind", "startsOn", "endsOn", "price", "discount"],
     listSearchableFields: ["member.name"],

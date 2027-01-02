@@ -67,6 +67,32 @@
   margin: 0;
 }
 
+/* As Payload's folding block */
+.gym-fold {
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-m);
+}
+
+.gym-fold:hover {
+  border-color: var(--theme-elevation-300);
+}
+
+.gym-fold > summary {
+  padding: calc(var(--base) * 0.5) calc(var(--base) * 0.8);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-50);
+  line-height: calc(var(--base) * 1.2);
+  cursor: pointer;
+}
+
+.gym-fold > summary:hover {
+  background: var(--theme-elevation-100);
+}
+
+.gym-fold > div {
+  padding: var(--base);
+}
+
 .gym-member__sub {
   display: block;
 }

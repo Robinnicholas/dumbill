@@ -4,7 +4,7 @@ import type { Filters } from "../../server/filters.ts";
 import type { Compared } from "../../server/reports.ts";
 import { count } from "../ui/format.ts";
 import { money } from "./labels.ts";
-import { NotAffected } from "./Panel.tsx";
+import { type Loaded, NotAffected } from "./Panel.tsx";
 import type { Scope } from "./scope.ts";
 
 interface Props {
@@ -35,6 +35,17 @@ export function Tile({ label, value, detail, scope, filters, link }: Props) {
         {detail}
         <NotAffected scope={scope} filters={filters} />
       </dd>
+    </div>
+  );
+}
+
+/** Tiles that come from one report, or one tile that says which numbers are missing. */
+export function ShowTiles<T>({ label, of, children }: { label: string; of: Loaded<T>; children: (value: T) => ReactNode }) {
+  if ("value" in of) return children(of.value);
+  return (
+    <div className="gym-card dash-tile">
+      <dt>{label}</dt>
+      <dd role="alert">Could not be loaded. Reload the page.</dd>
     </div>
   );
 }

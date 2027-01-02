@@ -1,4 +1,4 @@
-import { Collapsible, Pill } from "@payloadcms/ui";
+import { Link, Pill } from "@payloadcms/ui";
 import type { UIFieldServerProps } from "payload";
 import type { ReactNode } from "react";
 import { isPaused } from "../../lib/attention.ts";
@@ -6,6 +6,7 @@ import { diffDays } from "../../lib/dates.ts";
 import { streakOf } from "../../lib/streak.ts";
 import type { PillTone } from "../checkin/planStatus.ts";
 import { clock, longDay, plural, rupees } from "../ui/format.ts";
+import { listLink } from "../ui/links.ts";
 import { last30Days } from "./attendance.ts";
 import { AttendanceStrip } from "./AttendanceStrip.tsx";
 import { loadPlanChoices } from "./choices.ts";
@@ -21,7 +22,7 @@ export async function MemberSummary({ id, req }: UIFieldServerProps) {
   if (!id || !req.user) return null;
   const page = await loadMember(req, req.user, String(id));
   if (!page) return null;
-  const { today, desk, gym, settings, member, item, planEndsOn, covers, terms, measurements } = page;
+  const { today, desk, gym, settings, member, item, planEndsOn, covers, terms, measures } = page;
   const unpaid = terms.find((term) => term.due > 0);
 
   return (
@@ -55,11 +56,21 @@ export async function MemberSummary({ id, req }: UIFieldServerProps) {
       <Folded title="Attendance" note={`${plural(last30Days(member, covers, today).visits, "visit")} in the last 30 days`}>
         <AttendanceStrip member={member} covers={covers} today={today} />
         <Streak page={page} />
+        <div className="gym-row">
+          <Link className="gym-link" href={listLink("attendance", [["member", "equals", member.id]])}>
+            All visits
+          </Link>
+          {member.pauses.length > 0 ? (
+            <Link className="gym-link" href={listLink("pauses", [["member", "equals", member.id]])}>
+              All pauses
+            </Link>
+          ) : null}
+        </div>
       </Folded>
       <Folded title="Follow-ups">
         <FollowUpLog page={page} />
       </Folded>
-      {measurements.length > 0 ? (
+      {measures ? (
         <Folded title="Measurements">
           <Measurements page={page} />
         </Folded>
@@ -68,19 +79,18 @@ export async function MemberSummary({ id, req }: UIFieldServerProps) {
   );
 }
 
-/** A part of the history in Payload's own folding block. It starts folded. */
+/**
+ * A part of the history, folded at first. Looks like Payload's folding block, which screen readers only announce as
+ * "Toggle block", without its title or whether it is open.
+ */
 function Folded({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <Collapsible
-      initCollapsed
-      header={
-        <span>
-          {title} {note ? <span className="gym-note">{note}</span> : null}
-        </span>
-      }
-    >
+    <details className="gym-fold">
+      <summary>
+        {title} {note ? <span className="gym-note">{note}</span> : null}
+      </summary>
       <div className="gym-stack">{children}</div>
-    </Collapsible>
+    </details>
   );
 }
 

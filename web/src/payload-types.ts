@@ -175,6 +175,9 @@ export interface Member {
  */
 export interface Gym {
   id: string;
+  /**
+   * The website sends its free trial requests to the gym with this name. Have the website changed too if you change it here.
+   */
   name: string;
   phone?: string | null;
   address?: string | null;

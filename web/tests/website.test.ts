@@ -78,6 +78,50 @@ describe("the website's form", () => {
     assert.equal((await leadsWith(member)).length, 0);
   });
 
+  it("leaves one call-back for a member who asks, with their trainer or else the owner", async () => {
+    const callBacks = (member: string) =>
+      sql<{ text: string; assignee_id: string; created_on: string; done: boolean }>("select * from tasks where member_id = $1 order by created_at", [member]);
+    const phone = newPhone();
+    const member = await joinOne({ slug: "alpha", gym: ours }, "Lapsed Member", { phone });
+    await sql("update members set plan_ends_on = $1 where id = $2", [addDays(today, -200), member]);
+    await ask(visitor(phone));
+    await ask(visitor(phone));
+    const [task, ...more] = await callBacks(member);
+    assert.equal(more.length, 0);
+    const [{ trainer_id: trainer }] = await sql<{ trainer_id: string }>("select trainer_id from members where id = $1", [member]);
+    assert.deepEqual([task.assignee_id, task.created_on, task.done], [trainer, today, false]);
+
+    await sql("update tasks set done = true where member_id = $1", [member]);
+    await sql("update users set active = false where id = $1", [trainer]);
+    try {
+      await ask(visitor(phone));
+      assert.deepEqual((await callBacks(member)).map((row) => row.assignee_id), [trainer, ours.users.owner.id]);
+    } finally {
+      await sql("update users set active = true where id = $1", [trainer]);
+    }
+  });
+
+  it("takes names of any script, and nothing that could turn into a link or a message", async () => {
+    for (const [sent, kept] of [
+      ["S.Kumar", "S. Kumar"],
+      ["Anne-Marie D'Souza", "Anne-Marie D'Souza"],
+      ["प्रिया शर्मा", "प्रिया शर्मा"],
+      ["മീര നായർ", "മീര നായർ"],
+      ["Asha\u00a0\n Rao", "Asha Rao"],
+      ["pay.example.com", "pay. example. com"],
+    ]) {
+      const phone = newPhone();
+      const reply = await ask(visitor(phone, { name: sent }));
+      assert.equal(reply.status, 200, reply.text);
+      assert.equal((await leadsWith(phone))[0].name, kept);
+    }
+    for (const name of ["https://pay.example/x", "Asha\u0000", "Call 98765 43210", "www.x.in/a", "<b>Asha</b>", "*Asha*"]) {
+      const phone = newPhone();
+      assert.equal((await ask(visitor(phone, { name }))).status, 400, name);
+      assert.equal((await leadsWith(phone)).length, 0);
+    }
+  });
+
   it("brings a lead who asks again back to today, and leaves a booked trial alone", async () => {
     const [waiting, booked] = [newPhone(), newPhone()];
     await ask(visitor(waiting));

@@ -102,6 +102,8 @@ export async function loadMember(req: PayloadRequest, user: User, memberId: stri
     payments,
     /** Oldest first. Empty for the front desk and for a member under 18. */
     measurements: measurements?.docs ?? [],
+    /** Whether this person may measure this member. */
+    measures: measurements !== null,
   };
 }
 

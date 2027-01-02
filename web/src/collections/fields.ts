@@ -1,7 +1,14 @@
-import type { Field, NumberField, TextField } from "payload";
+import type { Field, NumberField, PayloadRequest, TextField } from "payload";
 import { isDay } from "../lib/india.ts";
+import { isUuid } from "../lib/uuid.ts";
 
 type DayOptions = Partial<Omit<TextField, "name" | "type" | "hasMany">>;
+
+/** Fills in the member when a new record is opened from their page: /create?member=<id>. */
+export function memberAsked({ req }: { req: PayloadRequest }): string | undefined {
+  const asked = req.query?.member;
+  return typeof asked === "string" && isUuid(asked) ? asked : undefined;
+}
 
 /**
  * A calendar day stored as YYYY-MM-DD text. A timestamp would move to the day

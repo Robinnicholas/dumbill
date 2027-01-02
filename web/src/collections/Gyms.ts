@@ -23,7 +23,12 @@ export const Gyms: CollectionConfig = {
   },
   hooks: { beforeOperation: [lockBeforeUpdate] },
   fields: [
-    { name: "name", type: "text", required: true },
+    {
+      name: "name",
+      type: "text",
+      required: true,
+      admin: { description: "The website sends its free trial requests to the gym with this name. Have the website changed too if you change it here." },
+    },
     { name: "phone", type: "text" },
     { name: "address", type: "text" },
     {

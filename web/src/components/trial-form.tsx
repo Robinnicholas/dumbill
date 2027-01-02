@@ -35,6 +35,7 @@ export function TrialForm() {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (sending) return;
     const digits = cleanPhone(phone);
     if (!name.trim()) return setError("Tell us your name.");
     if (!digits) return setError("Check your phone number. It needs 10 digits.");
@@ -81,8 +82,9 @@ export function TrialForm() {
       ) : null}
       <button
         type="submit"
-        disabled={sending}
-        className="mt-5 min-h-13 w-full rounded-lg bg-p25 text-base font-bold text-white hover:bg-[#a81e24] disabled:opacity-60"
+        // Not "disabled": that would take the keyboard away from the button, also when it has to be pressed again.
+        aria-disabled={sending}
+        className="mt-5 min-h-13 w-full rounded-lg bg-p25 text-base font-bold text-white hover:bg-[#a81e24] aria-disabled:opacity-60"
       >
         {sending ? "Sending…" : "Book my free session"}
       </button>

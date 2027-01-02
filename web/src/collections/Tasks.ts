@@ -1,7 +1,7 @@
 import type { CollectionConfig } from "payload";
 import { gymField, MONEY_ROLES, ownGym, role, sameGym, setGym } from "../access/gym.ts";
 import { indiaDay } from "../lib/india.ts";
-import { dayField } from "./fields.ts";
+import { dayField, memberAsked } from "./fields.ts";
 import { staffField } from "./staffField.ts";
 
 export const Tasks: CollectionConfig = {
@@ -26,7 +26,7 @@ export const Tasks: CollectionConfig = {
   },
   fields: [
     gymField,
-    { name: "member", type: "relationship", relationTo: "members", required: true, index: true, filterOptions: sameGym, admin: { components: { Cell: "/admin/fields/NameCell#NameCell" } } },
+    { name: "member", type: "relationship", relationTo: "members", required: true, index: true, filterOptions: sameGym, defaultValue: memberAsked, admin: { components: { Cell: "/admin/fields/NameCell#NameCell" } } },
     { name: "text", label: "What to do", type: "text", required: true },
     staffField("assignee", { label: "Who", required: true, admin: { components: { Cell: "/admin/fields/StaffCell#StaffCell" } } }),
     dayField("createdOn", { label: "Created on" }),

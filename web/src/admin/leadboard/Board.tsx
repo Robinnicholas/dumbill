@@ -45,6 +45,7 @@ export function Board({ leads, today, search, desk, children }: Props) {
   const [refreshing, startRefresh] = useTransition();
   const [open, setOpen] = useState<Open | null>(null);
   const handled = useRef<string | null>(null);
+  const board = useRef<HTMLDivElement>(null);
   const refresh = () => startRefresh(() => router.refresh());
   const close = () => setOpen(null);
 
@@ -58,6 +59,12 @@ export function Board({ leads, today, search, desk, children }: Props) {
     if (open || !handled.current || document.activeElement !== document.body) return;
     document.getElementById(`lead-${handled.current}`)?.focus({ preventScroll: true });
   }, [leads, open]);
+
+  // A phone shows one stage at a time. Start at the first one with somebody in it, not at "New: nobody found".
+  useEffect(() => {
+    const first = board.current?.querySelector(".lb-cards")?.closest<HTMLElement>(".lb-column");
+    if (board.current && first) board.current.scrollLeft = first.offsetLeft - board.current.offsetLeft;
+  }, [search]);
 
   return (
     <div className="lb">
@@ -75,7 +82,7 @@ export function Board({ leads, today, search, desk, children }: Props) {
         </div>
       </div>
 
-      <div className="lb-board" role="region" aria-label="Leads by stage" aria-busy={refreshing} tabIndex={0}>
+      <div ref={board} className="lb-board" role="region" aria-label="Leads by stage" aria-busy={refreshing} tabIndex={0}>
         {STAGES.map(({ value: stage, label }) => {
           const all = inStage(leads, stage);
           const shown = isOpen(stage) ? all : all.slice(0, SHOWN_CLOSED);
