@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { MAIN_BUTTON } from "../ui/button.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import "./members.css";
 
@@ -47,7 +48,7 @@ export function FormDialog({ title, submitLabel, onSubmit, onClose, children }: 
             {error}
           </p>
         ) : null}
-        <button type="submit" className="gym-btn gym-btn--main gym-btn--wide" disabled={busy}>
+        <button type="submit" className={`${MAIN_BUTTON} gym-wide`} disabled={busy}>
           {busy ? "Saving" : submitLabel}
         </button>
       </form>

@@ -1,28 +1,49 @@
 "use client";
 
 import { useState } from "react";
-import { addEnquiry, cleanPhone } from "@/lib/actions";
+import { gym } from "@/config/gym";
+import { cleanPhone } from "@/lib/actions";
 import { firstName } from "@/lib/attention";
 import { GOALS } from "@/lib/goals";
-import { update } from "@/lib/store";
 
 const FIELD = "mt-1.5 min-h-12 w-full rounded-lg border border-line bg-white px-3 text-base font-normal text-ink";
+
+/** Adds a lead to the back office. Returns why it was refused, or null. */
+async function send(lead: { name: string; phone: string; goal: string }): Promise<string | null> {
+  try {
+    const response = await fetch("/api/website/trial", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(lead),
+    });
+    if (response.ok) return null;
+    const { error } = (await response.json()) as { error?: string };
+    if (error) return error;
+  } catch {
+    // No connection, or an answer that is not ours. The visitor can do the same in both cases.
+  }
+  return `That did not go through. Try again, or call us on ${gym.phone}.`;
+}
 
 export function TrialForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [goal, setGoal] = useState<string>(GOALS[0]);
   const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
   const [sentTo, setSentTo] = useState("");
 
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
     const digits = cleanPhone(phone);
     if (!name.trim()) return setError("Tell us your name.");
     if (!digits) return setError("Check your phone number. It needs 10 digits.");
-    update((s) => addEnquiry(s, { name: name.trim(), phone: digits, goal, source: "Website" }));
-    setSentTo(firstName(name.trim()));
     setError("");
+    setSending(true);
+    const refused = await send({ name: name.trim(), phone: digits, goal });
+    setSending(false);
+    if (refused) return setError(refused);
+    setSentTo(firstName(name.trim()));
   }
 
   if (sentTo) {
@@ -39,7 +60,7 @@ export function TrialForm() {
       <h2 className="display text-2xl">Your first session is free</h2>
       <label className="mt-5 block text-sm font-semibold">
         Name
-        <input className={FIELD} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+        <input className={FIELD} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
       </label>
       <label className="mt-4 block text-sm font-semibold">
         Phone
@@ -58,8 +79,12 @@ export function TrialForm() {
           {error}
         </p>
       ) : null}
-      <button type="submit" className="mt-5 min-h-13 w-full rounded-lg bg-p25 text-base font-bold text-white hover:bg-[#a81e24]">
-        Book my free session
+      <button
+        type="submit"
+        disabled={sending}
+        className="mt-5 min-h-13 w-full rounded-lg bg-p25 text-base font-bold text-white hover:bg-[#a81e24] disabled:opacity-60"
+      >
+        {sending ? "Sending…" : "Book my free session"}
       </button>
       <p className="mt-3 text-sm text-steel">We use your number only to arrange this session.</p>
     </form>

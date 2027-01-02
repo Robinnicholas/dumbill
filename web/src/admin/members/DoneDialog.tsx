@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { receiptLink } from "../payments/receiptLink.ts";
+import { BUTTON, MAIN_BUTTON } from "../ui/button.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import "./members.css";
 
@@ -28,11 +29,11 @@ export function DoneDialog({ title, receiptNumber, onClose, children }: Props) {
       </div>
       <div className="gym-row">
         {receiptNumber ? (
-          <a className="gym-btn gym-btn--main" href={receiptLink(receiptNumber)} target="_blank" rel="noopener">
+          <a className={MAIN_BUTTON} href={receiptLink(receiptNumber)} target="_blank" rel="noopener">
             Print receipt
           </a>
         ) : null}
-        <button type="button" className="gym-btn" onClick={onClose}>
+        <button type="button" className={BUTTON} onClick={onClose}>
           Done
         </button>
       </div>

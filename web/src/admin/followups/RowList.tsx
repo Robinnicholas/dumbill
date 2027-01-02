@@ -19,7 +19,7 @@ export function RowList({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ul ref={list} className="gym-card fu-list" onFocus={remember}>
+    <ul ref={list} className="fu-list" onFocus={remember}>
       {children}
     </ul>
   );

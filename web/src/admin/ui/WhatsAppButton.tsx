@@ -14,6 +14,7 @@ import {
 } from "../../lib/whatsapp.ts";
 import { postAction } from "./api.ts";
 import { Dialog } from "./Dialog.tsx";
+import { BUTTON, MAIN_BUTTON } from "./button.ts";
 
 export interface WhatsAppLog {
   memberId?: string;
@@ -37,26 +38,23 @@ export interface WhatsAppProps {
   demoNumber?: string | null;
   log: WhatsAppLog;
   label?: string;
-  variant?: "plain" | "main" | "small";
 }
 
 /**
  * Opens a WhatsApp chat with the message typed in, in a new tab. Nothing is sent from
  * here: staff press send in WhatsApp themselves, and the log records "opened in WhatsApp".
  */
-export function WhatsAppButton({ name, phone, message, purpose, consent, demoNumber, log, label = "WhatsApp", variant = "plain" }: WhatsAppProps) {
+export function WhatsAppButton({ name, phone, message, purpose, consent, demoNumber, log, label = "WhatsApp" }: WhatsAppProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(message);
   const blocked = consent ? whatsappBlock(consent, purpose) : null;
   const { digits, demo } = whatsappNumber(phone, demoNumber);
-  const className = `gym-btn${variant === "main" ? " gym-btn--main" : variant === "small" ? " gym-btn--small" : ""}`;
 
   if (blocked) {
     return (
       <span className="gym-wa">
-        <button type="button" className={className} disabled>
-          <Icon />
+        <button type="button" className={BUTTON} disabled>
           {label}
         </button>
         <span className="gym-wa__reason">{blocked}</span>
@@ -78,13 +76,12 @@ export function WhatsAppButton({ name, phone, message, purpose, consent, demoNum
     <span className="gym-wa">
       <button
         type="button"
-        className={className}
+        className={BUTTON}
         onClick={() => {
           setText(message);
           setOpen(true);
         }}
       >
-        <Icon />
         {label}
       </button>
       {open ? (
@@ -94,35 +91,21 @@ export function WhatsAppButton({ name, phone, message, purpose, consent, demoNum
             <textarea className="gym-textarea" value={text} onChange={(event) => setText(event.target.value)} />
           </label>
           <p className="gym-note">
-            {demo ? (
-              <>
-                <span className="gym-badge gym-badge--p15">Demo number</span> Opens a chat with {whatsAppDigits(digits)}, not with {name}.
-              </>
-            ) : (
-              <>Opens a chat with {formatPhone(phone)}. You press send in WhatsApp yourself.</>
-            )}
+            {demo
+              ? `Demo number: opens a chat with ${whatsAppDigits(digits)}, not with ${name}.`
+              : `Opens a chat with ${formatPhone(phone)}. You press send in WhatsApp yourself.`}
           </p>
           <a
-            className="gym-btn gym-btn--main gym-btn--wide"
+            className={`${MAIN_BUTTON} gym-wide`}
             href={whatsappLink(digits, text)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={opened}
           >
-            <Icon />
             Open WhatsApp
           </a>
         </Dialog>
       ) : null}
     </span>
-  );
-}
-
-function Icon() {
-  return (
-    <svg className="gym-wa__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M3.2 16.8l1-3.4a7 7 0 1 1 2.6 2.5l-3.6.9z" />
-      <path d="M7.5 7.4c.3 2.4 2.3 4.5 4.8 4.9" />
-    </svg>
   );
 }

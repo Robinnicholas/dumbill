@@ -5,6 +5,7 @@ import { useState } from "react";
 import { DoneDialog } from "../members/DoneDialog.tsx";
 import { FormDialog } from "../members/FormDialog.tsx";
 import { postAction, useRequestId } from "../ui/api.ts";
+import { BUTTON } from "../ui/button.ts";
 import { rupees } from "../ui/format.ts";
 import { endPlanChoice } from "./endPlanChoice.ts";
 
@@ -48,7 +49,7 @@ export function RefundButton({ paymentId, receiptNumber, amount, method, memberN
 
   return (
     <>
-      <button type="button" className="gym-btn" onClick={() => setOpen(true)}>
+      <button type="button" className={BUTTON} onClick={() => setOpen(true)}>
         Refund
       </button>
       {open && refunded ? (

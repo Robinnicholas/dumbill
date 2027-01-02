@@ -8,7 +8,8 @@ export const Measurements: CollectionConfig = {
   slug: "measurements",
   admin: {
     useAsTitle: "member",
-    group: "Activity",
+    // Reached from a member's page. Left out of the menu and the dashboard's cards.
+    group: false,
     defaultColumns: ["member", "day", "weightKg", "waistCm"],
     listSearchableFields: ["member.name"],
     components: { beforeListTable: ["/admin/ui/FoldedFilters#FoldedFilters"] },

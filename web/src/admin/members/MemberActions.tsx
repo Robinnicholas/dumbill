@@ -6,8 +6,8 @@ import { useEffect, useRef, useState, useTransition, type MouseEvent } from "rea
 import { firstName } from "../../lib/attention.ts";
 import type { Day } from "../../lib/types.ts";
 import type { CheckInResult } from "../../server/actions.ts";
-import { receiptLink } from "../payments/receiptLink.ts";
 import { postAction } from "../ui/api.ts";
+import { BUTTON, MAIN_BUTTON } from "../ui/button.ts";
 import { longDay, rupees } from "../ui/format.ts";
 import { WhatsAppButton, type WhatsAppProps } from "../ui/WhatsAppButton.tsx";
 import type { PlanChoice } from "./choices.ts";
@@ -21,7 +21,7 @@ interface Props {
   planEndsOn: Day | null;
   paused: boolean;
   /** What only the owner, manager and front desk work with. Null for a trainer. */
-  desk: { plans: PlanChoice[]; unpaid: Unpaid | null; dueAmount: number; lastReceipt: string | null } | null;
+  desk: { plans: PlanChoice[]; unpaid: Unpaid | null; dueAmount: number } | null;
   whatsApp: WhatsAppProps;
 }
 
@@ -76,34 +76,29 @@ export function MemberActions({ member, today, planEndsOn, paused, desk, whatsAp
     <div>
       {/* Off while the form below has unsaved changes, which a refresh would throw away. */}
       <fieldset className="gym-actions" disabled={unsaved} aria-busy={waiting} onClickCapture={holdWhileWaiting}>
-        <button type="button" className={lapsed ? "gym-btn" : "gym-btn gym-btn--main"} onClick={checkIn}>
+        <button type="button" className={lapsed ? BUTTON : MAIN_BUTTON} onClick={checkIn}>
           Check in
         </button>
         {desk ? (
           <>
-            <button type="button" className={lapsed ? "gym-btn gym-btn--main" : "gym-btn"} onClick={() => setDialog("renew")}>
+            <button type="button" className={lapsed ? MAIN_BUTTON : BUTTON} onClick={() => setDialog("renew")}>
               Renew
             </button>
-            <button type="button" className="gym-btn" onClick={() => setDialog("payment")}>
+            <button type="button" className={BUTTON} onClick={() => setDialog("payment")}>
               Take payment
             </button>
             {paused ? (
-              <button type="button" className="gym-btn" onClick={resume}>
+              <button type="button" className={BUTTON} onClick={resume}>
                 End pause
               </button>
             ) : current ? (
-              <button type="button" className="gym-btn" onClick={() => setDialog("pause")}>
+              <button type="button" className={BUTTON} onClick={() => setDialog("pause")}>
                 Pause
               </button>
             ) : null}
           </>
         ) : null}
         <WhatsAppButton {...whatsApp} />
-        {desk?.lastReceipt ? (
-          <a className="gym-btn" href={receiptLink(desk.lastReceipt)} target="_blank" rel="noopener">
-            Print last receipt
-          </a>
-        ) : null}
       </fieldset>
       {unsaved ? <p className="gym-note">Save your changes below first. Then these buttons work again.</p> : null}
 

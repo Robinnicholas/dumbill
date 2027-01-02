@@ -1,8 +1,9 @@
+import { Link } from "@payloadcms/ui";
 import type { BeforeListTableServerProps, Where } from "payload";
-import { weekStart } from "../../lib/dates.ts";
 import { indiaDay } from "../../lib/india.ts";
 import { dayIs, loadQuickFilters, type QuickFilter } from "../members/quickFilters.ts";
 import { QuickFilters } from "../members/QuickFilters.tsx";
+import { BUTTON } from "../ui/button.ts";
 
 const OPEN: Where = { stage: { in: ["new", "contacted", "trial"] } };
 
@@ -12,12 +13,16 @@ export async function LeadTabs(list: BeforeListTableServerProps) {
   const today = indiaDay();
   const filters: QuickFilter[] = [
     { key: "all", label: "All", conditions: [] },
-    { key: "today", label: "To follow up today", conditions: [OPEN, { followUpOn: { equals: today } }] },
-    { key: "overdue", label: "Overdue", conditions: [OPEN, dayIs("followUpOn", "less_than", today)] },
+    { key: "due", label: "To follow up", conditions: [OPEN, dayIs("followUpOn", "less_than_equal", today)] },
     { key: "trial", label: "Trial booked", conditions: [{ stage: { equals: "trial" } }] },
-    { key: "new", label: "New this week", conditions: [dayIs("enquiredOn", "greater_than_equal", weekStart(today))] },
     { key: "joined", label: "Joined", conditions: [{ stage: { equals: "joined" } }] },
     { key: "lost", label: "Lost", conditions: [{ stage: { equals: "lost" } }] },
   ];
-  return <QuickFilters groups={await loadQuickFilters(list, [{ name: "Show leads", filters }])} />;
+  return (
+    <QuickFilters groups={await loadQuickFilters(list, [{ name: "Show leads", filters }])}>
+      <Link className={BUTTON} href="/admin/lead-board">
+        Show as a board
+      </Link>
+    </QuickFilters>
+  );
 }

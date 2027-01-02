@@ -1,72 +1,14 @@
 /*
- * Back-office styles, shared by every custom screen. Plain CSS: Tailwind is only for the public site.
- * Payload's own styles sit in a CSS layer, so these rules win without !important.
- *
- * Colours: Payload's grey scale is replaced with the gym-floor neutrals of the public site
- * (rubber, steel, chalk), so its light and dark themes both carry the same look. The four
- * plate colours are kept for urgency only: green 10, amber 15, blue 20, red 25.
+ * The gym's own screens inside Payload's back office. Plain CSS: Tailwind is only for the public site.
+ * Colours, type, borders and spacing are Payload's variables, so these screens look like the rest of it, in its light
+ * and its dark theme. Buttons and labels are Payload's own: see ui/button.ts and its Pill. Payload's styles sit in a
+ * CSS layer, so these rules win without !important.
  */
-
-:root {
-  --color-base-0: #ffffff;
-  --color-base-50: #f4f5f5;
-  --color-base-100: #e9ebeb;
-  --color-base-150: #d8dcdb;
-  --color-base-200: #cbd0cf;
-  --color-base-250: #bdc3c3;
-  --color-base-300: #afb6b7;
-  --color-base-350: #a1a9aa;
-  --color-base-400: #939b9e;
-  --color-base-450: #858e91;
-  --color-base-500: #778185;
-  --color-base-550: #697378;
-  --color-base-600: #5d666b;
-  --color-base-650: #50595e;
-  --color-base-700: #444c51;
-  --color-base-750: #383f44;
-  --color-base-800: #2c3237;
-  --color-base-850: #21262a;
-  --color-base-900: #17191c;
-  --color-base-950: #0c0d0f;
-  --color-base-1000: #000000;
-
-  --font-body: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
-
-  --gym-p10: #1f7a43;
-  --gym-p15: #e5a800;
-  --gym-p20: #1d5bb8;
-  --gym-p25: #c4252b;
-  /* Plate colours as text on the page background. */
-  --gym-p10-text: #1a6a3a;
-  --gym-p15-text: #8a6400;
-  --gym-p20-text: #1d5bb8;
-  --gym-p25-text: #b32126;
-
-  --gym-surface: var(--theme-elevation-0);
-  --gym-sunken: var(--theme-elevation-50);
-  --gym-line: var(--theme-elevation-150);
-  --gym-muted: var(--theme-elevation-600);
-  --gym-text: var(--theme-text);
-  --gym-radius: 10px;
-  --gym-gap: 16px;
-}
-
-html[data-theme="dark"] {
-  --gym-p10-text: #58c586;
-  --gym-p15-text: #f0bd2f;
-  --gym-p20-text: #7eaef5;
-  --gym-p25-text: #f27d81;
-  --gym-surface: var(--theme-elevation-50);
-  --gym-sunken: var(--theme-elevation-0);
-  --gym-muted: var(--theme-elevation-650);
-}
 
 /* Layout */
 
 .gym-page {
-  padding-block: calc(var(--base) * 1.2) var(--spacing-view-bottom);
-  font-feature-settings: "tnum" 1;
-  color: var(--gym-text);
+  padding-bottom: var(--spacing-view-bottom);
 }
 
 .gym-page__head {
@@ -74,283 +16,209 @@ html[data-theme="dark"] {
   flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: 12px 24px;
-  margin-bottom: 20px;
-}
-
-.gym-page__gym {
-  margin: 0 0 6px;
-  color: var(--gym-muted);
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
+  gap: calc(var(--base) * 0.6) var(--base);
+  margin-bottom: var(--base);
 }
 
 .gym-title {
   margin: 0;
-  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
-  font-stretch: 118%;
-  font-weight: 780;
-  letter-spacing: -0.022em;
-  line-height: 1.06;
-  text-wrap: balance;
+  font-size: calc(var(--base) * 1.6);
+  font-weight: 500;
+  line-height: calc(var(--base) * 1.8);
+  overflow-wrap: anywhere;
 }
 
 .gym-intro {
-  margin: 6px 0 0;
-  max-width: 62ch;
-  color: var(--gym-muted);
-  font-size: 15px;
-  line-height: 1.5;
-  text-wrap: pretty;
+  margin: calc(var(--base) * 0.2) 0 0;
+  color: var(--theme-elevation-600);
 }
 
 .gym-heading {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: var(--base);
 }
 
-.gym-muted {
-  color: var(--gym-muted);
+.gym-muted,
+.gym-note {
+  color: var(--theme-elevation-600);
+}
+
+.gym-note {
+  margin: 0;
 }
 
 .gym-stack {
   display: grid;
-  gap: var(--gym-gap);
+  gap: calc(var(--base) * 0.8);
 }
 
 .gym-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: calc(var(--base) * 0.5);
 }
 
-/* Surfaces */
-
-.gym-card {
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--gym-line);
-  border-radius: var(--gym-radius);
-  background: var(--gym-surface);
-}
-
-.gym-card--flush {
-  padding: 0;
-  overflow: hidden;
-}
-
-.gym-note {
-  margin: 0;
-  color: var(--gym-muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.gym-empty {
-  padding: 28px 16px;
+.gym-wide {
+  width: 100%;
   text-align: center;
-  color: var(--gym-muted);
-  font-size: 15px;
 }
 
-.gym-error {
-  padding: 12px 14px;
-  border: 1px solid var(--gym-p25);
-  border-radius: var(--gym-radius);
-  color: var(--gym-p25-text);
-  font-size: 14px;
-}
-
-/* Buttons and chips */
-
-.gym-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--gym-line);
-  border-radius: 8px;
-  background: var(--gym-surface);
-  color: var(--gym-text);
+.gym-link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--theme-elevation-600);
   font: inherit;
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.1;
-  text-decoration: none;
-  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
-.gym-btn:hover:not(:disabled) {
-  border-color: var(--theme-elevation-400);
+.gym-link:hover {
+  color: var(--theme-text);
 }
 
-.gym-btn:disabled,
-.gym-btn[aria-disabled="true"] {
+/* As Payload's Card */
+.gym-card {
+  min-width: 0;
+  padding: calc(var(--base) * 0.8);
+  border: 1px solid var(--theme-border-color);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-50);
+}
+
+.gym-empty {
+  margin: 0;
+  padding: var(--base) 0;
+  color: var(--theme-elevation-600);
+}
+
+.gym-error {
+  margin: 0;
+  padding: calc(var(--base) * 0.5);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-error-100);
+  color: var(--theme-error-700);
+}
+
+/* Payload marks a button that is off with a class of its own. These are off through the browser. */
+.btn:disabled:not(.btn--disabled) {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.gym-btn--main {
-  border-color: var(--theme-elevation-900);
-  background: var(--theme-elevation-900);
-  color: var(--theme-elevation-0);
-}
-
-.gym-btn--main:hover:not(:disabled) {
-  border-color: var(--theme-elevation-750);
-  background: var(--theme-elevation-750);
-}
-
-.gym-btn--quiet {
-  border-color: transparent;
-  background: none;
-  color: var(--gym-muted);
-  text-decoration: underline;
-  text-decoration-color: var(--gym-line);
-  text-underline-offset: 4px;
-}
-
-.gym-btn--small {
-  min-height: 32px;
-  padding: 0 10px;
-  font-size: 13px;
-}
-
-.gym-btn--wide {
-  width: 100%;
-}
+/* Quick filters above a list, as Payload's own tabs above a list with folders */
 
 .gym-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: calc(var(--base) * 0.2);
 }
 
 .gym-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--gym-line);
-  border-radius: 999px;
-  background: var(--gym-surface);
-  color: var(--gym-text);
+  padding: calc(var(--base) * 0.2) calc(var(--base) * 0.5);
+  border: 1px solid transparent;
+  border-radius: var(--style-radius-s);
+  background: none;
+  color: var(--theme-text);
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
+  line-height: calc(var(--base) * 1.1);
   white-space: nowrap;
   cursor: pointer;
 }
 
 .gym-chip:hover {
-  border-color: var(--theme-elevation-400);
+  background: var(--theme-elevation-50);
 }
 
 .gym-chip[aria-current="true"],
 .gym-chip[aria-pressed="true"] {
-  border-color: var(--theme-elevation-900);
-  background: var(--theme-elevation-900);
-  color: var(--theme-elevation-0);
+  background: var(--theme-elevation-100);
+  font-weight: 600;
 }
 
 .gym-chip__count {
-  font-weight: 500;
-  opacity: 0.7;
+  color: var(--theme-elevation-600);
+  font-weight: 400;
 }
 
-.gym-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--theme-elevation-100);
-  color: var(--gym-text);
-  font-size: 12px;
-  font-weight: 650;
-  white-space: nowrap;
+/* The choices of a form have an outline, so that it shows that one of them has to be picked. */
+.gym-form .gym-chip,
+.gym-dialog .gym-chip {
+  border-color: var(--theme-elevation-150);
 }
 
-.gym-badge--p10 { background: color-mix(in srgb, var(--gym-p10) 16%, transparent); color: var(--gym-p10-text); }
-.gym-badge--p15 { background: color-mix(in srgb, var(--gym-p15) 22%, transparent); color: var(--gym-p15-text); }
-.gym-badge--p20 { background: color-mix(in srgb, var(--gym-p20) 16%, transparent); color: var(--gym-p20-text); }
-.gym-badge--p25 { background: color-mix(in srgb, var(--gym-p25) 16%, transparent); color: var(--gym-p25-text); }
-
-.gym-plate {
-  flex: none;
-  width: 52px;
-  height: 52px;
+.gym-dialog .gym-chip[aria-pressed="true"] {
+  border-color: var(--theme-elevation-800);
 }
 
-.gym-plate--small {
-  width: 44px;
-  height: 44px;
-}
-
-/* Forms */
+/* Form fields, as Payload's text field */
 
 .gym-field {
   display: grid;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .gym-label {
-  font-size: 13px;
-  font-weight: 650;
+  color: var(--theme-elevation-800);
 }
 
 .gym-input,
 .gym-select,
-.gym-textarea {
+.gym-textarea,
+.gym-day-field input {
   width: 100%;
-  min-height: 40px;
-  padding: 8px 10px;
-  border: 1px solid var(--theme-elevation-250);
-  border-radius: 8px;
-  background: var(--theme-input-bg, var(--theme-elevation-0));
-  color: var(--gym-text);
+  height: calc(var(--base) * 2);
+  padding: calc(var(--base) * 0.4) calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-input-bg);
+  color: var(--theme-elevation-800);
   font: inherit;
-  font-size: 15px;
+  line-height: var(--base);
 }
 
-.gym-input[aria-invalid="true"] {
-  border-color: var(--gym-p25);
-}
-
-.gym-wrong {
-  color: var(--gym-p25-text);
-  font-size: 13px;
-  line-height: 1.45;
+.gym-select {
+  padding-inline: calc(var(--base) * 0.5);
 }
 
 .gym-textarea {
-  min-height: 120px;
-  line-height: 1.45;
+  height: auto;
+  min-height: calc(var(--base) * 6);
   resize: vertical;
 }
 
-.gym-input:focus-visible,
-.gym-select:focus-visible,
-.gym-textarea:focus-visible,
-.gym-btn:focus-visible,
-.gym-chip:focus-visible {
-  outline: 3px solid var(--gym-p20);
-  outline-offset: 2px;
+.gym-input:hover,
+.gym-select:hover,
+.gym-textarea:hover {
+  border-color: var(--theme-elevation-250);
 }
 
-/* Tables */
+/* As Payload's fields: the border says where the cursor is. */
+:is(.gym-input, .gym-select, .gym-textarea):focus-visible {
+  border-color: var(--theme-elevation-400);
+  outline: 0;
+}
+
+.gym-input[aria-invalid="true"] {
+  border-color: var(--theme-error-400);
+}
+
+.gym-day-field input:disabled {
+  background: var(--theme-elevation-100);
+  color: var(--theme-elevation-500);
+}
+
+.gym-wrong {
+  color: var(--theme-error-600);
+}
+
+/* Tables, as Payload's lists */
 
 .gym-table-wrap {
   overflow-x: auto;
@@ -359,286 +227,102 @@ html[data-theme="dark"] {
 .gym-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
 }
 
-.gym-table th {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--gym-line);
-  color: var(--gym-muted);
-  font-size: 12px;
-  font-weight: 650;
+.gym-table :is(th, td) {
+  padding: calc(var(--base) * 0.5) calc(var(--base) * 0.6);
   text-align: left;
+  vertical-align: top;
+}
+
+.gym-table thead th {
+  color: var(--theme-elevation-600);
+  font-weight: 400;
   white-space: nowrap;
 }
 
-.gym-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--gym-line);
-  vertical-align: middle;
+.gym-table tbody th {
+  font-weight: 400;
 }
 
-.gym-table tr:last-child td {
-  border-bottom: 0;
+.gym-table tbody tr:nth-child(odd) {
+  background: var(--theme-elevation-50);
 }
 
 .gym-table .is-number {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* Dialog */
 
 .gym-dialog {
-  width: min(30rem, calc(100vw - 24px));
+  width: min(36rem, calc(100vw - 24px));
   max-height: 92dvh;
   margin: auto;
   padding: 0;
-  border: 1px solid var(--gym-line);
-  border-radius: 14px;
-  background: var(--theme-elevation-0);
-  color: var(--gym-text);
+  border: 1px solid var(--theme-border-color);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-bg);
+  color: var(--theme-text);
   overflow: auto;
 }
 
 .gym-dialog::backdrop {
-  background: rgb(23 25 28 / 0.55);
+  background: rgb(0 0 0 / 0.5);
 }
 
 .gym-dialog__body {
   display: grid;
-  gap: 14px;
-  padding: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--base) * 0.8);
+  padding: var(--base);
+}
+
+.gym-dialog__body p {
+  margin: 0;
 }
 
 .gym-dialog__head {
   display: flex;
   align-items: start;
   justify-content: space-between;
-  gap: 12px;
+  gap: calc(var(--base) * 0.6);
 }
 
 .gym-dialog__title {
   margin: 0;
-  font-size: 20px;
-  font-stretch: 118%;
-  font-weight: 780;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-size: var(--base);
+  font-weight: 500;
+  line-height: calc(var(--base) * 1.2);
 }
 
 .gym-dialog__close {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  margin: -6px -6px 0 0;
+  width: 32px;
+  height: 32px;
+  margin: -4px -6px 0 0;
   border: 0;
-  border-radius: 8px;
   background: none;
-  color: var(--gym-muted);
+  color: var(--theme-text);
   cursor: pointer;
 }
 
-.gym-dialog__close:hover {
-  color: var(--gym-text);
-}
-
-/* WhatsApp button */
+/* WhatsApp button, with the reason beneath it when it is off */
 
 .gym-wa {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: inline-grid;
+  justify-items: start;
   gap: 2px;
-  min-width: 0;
 }
 
 .gym-wa__reason {
-  max-width: 22ch;
-  color: var(--gym-muted);
-  font-size: 12px;
+  max-width: 24ch;
+  color: var(--theme-elevation-600);
   line-height: 1.3;
   white-space: normal;
-}
-
-.gym-wa__icon {
-  width: 16px;
-  height: 16px;
-  color: var(--gym-p10-text);
-}
-
-.gym-btn--main .gym-wa__icon {
-  color: inherit;
-}
-
-/* Custom day field inside Payload's own forms */
-
-.gym-day-field input {
-  width: 100%;
-  min-height: 40px;
-  padding: 8px 15px;
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: var(--style-radius-s);
-  background: var(--theme-input-bg);
-  color: var(--theme-text);
-  font: inherit;
-}
-
-.gym-day-field input:disabled {
-  background: var(--theme-elevation-100);
-  color: var(--theme-elevation-500);
-}
-
-/* Payload's own screens, with the parts that say nothing to gym staff taken away */
-
-/* "Last modified" and "Created", and the lone "Edit" tab. */
-.doc-controls__value-wrap,
-.doc-header .doc-tabs {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .doc-controls__content:has(.doc-controls__value-wrap) {
-    display: none;
-  }
-}
-
-/* Without a Save button there is nothing left in this bar. */
-.doc-controls:not(:has(button, .popup)) {
-  display: none;
-}
-
-/* A record this person may read but not change: what it says, without boxes that look broken. */
-.collection-edit--is-editing:not(:has(#action-save)) {
-  & .render-fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 20px 32px;
-  }
-
-  /* The member's own panels above the details. */
-  & .render-fields > :not(.field-type) {
-    grid-column: 1 / -1;
-  }
-
-  & .field-type {
-    margin: 0;
-  }
-
-  & .field-label {
-    padding-block: 0;
-    color: var(--gym-muted);
-  }
-
-  /* What was never filled in. */
-  & .field-type:is(.text:has(input[value=""]), .textarea:has(textarea:empty), :has(.rs__placeholder)) {
-    display: none;
-  }
-
-  & :is(.required, .field-description, .rs__indicators, .multi-value-remove, .relationship--single-value__drawer-toggler) {
-    display: none;
-  }
-
-  & :is(input:not([type="checkbox"]), textarea, .textarea-outer, .rs__control, .rs__value-container, .rs__multi-value) {
-    min-height: 0;
-    height: auto;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    resize: none;
-    background: none;
-    box-shadow: none;
-    color: var(--gym-text);
-    font-size: 15px;
-    font-weight: 650;
-    opacity: 1;
-    -webkit-text-fill-color: currentColor;
-  }
-
-  & :is(.rs__single-value, .multi-value-label) {
-    color: var(--gym-text);
-  }
-
-  & .multi-value-label {
-    padding-inline: 0;
-    font-size: inherit;
-  }
-
-  & .rs__multi-value:has(+ .rs__multi-value) .multi-value-label::after {
-    content: ",";
-  }
-
-  & .rs__multi-value {
-    margin: 0 5px 0 0;
-    cursor: default;
-  }
-}
-
-/* "Create New" and the heading "[New]" say what is made. Payload's own label still names the button for screen readers. */
-.template-default:has(.collection-list--leads, .collection-edit--leads) { --gym-new: "New lead"; }
-.template-default:has(.collection-list--plans, .collection-edit--plans) { --gym-new: "New plan"; }
-.template-default:has(.collection-list--measurements) { --gym-new: "New measurement"; }
-.template-default:has(.collection-list--tasks, .collection-edit--tasks) { --gym-new: "New task"; }
-.template-default:has(.collection-list--users, .collection-edit--users) { --gym-new: "New staff member"; }
-
-.list-create-new-doc__create-new-button .btn__label {
-  display: none;
-}
-
-.list-create-new-doc__create-new-button .btn__content::after {
-  content: var(--gym-new, "Add new");
-}
-
-.doc-header__title[title="[New]"] {
-  font-size: 0;
-}
-
-.doc-header__title[title="[New]"]::after {
-  content: var(--gym-new, "New");
-  font-size: 32px;
-}
-
-/* Account: English is the only language, nobody is locked out while signed in, and staff are added under Staff. */
-.payload-settings__language,
-.template-default:has(.payload-settings) .doc-controls__popup,
-.template-default:has(.payload-settings) #force-unlock {
-  display: none;
-}
-
-/* The lines around the settings are drawn wider than the screen. */
-.payload-settings::before,
-.payload-settings::after {
-  left: 0;
-  width: 100%;
-}
-
-/* Lists: Payload gives every column 150px, which pushes the last ones off a tablet. */
-.collection-list .table th,
-.collection-list .table td {
-  min-width: 0;
-  vertical-align: middle;
-  white-space: nowrap;
-}
-
-.collection-list .table td:is(.cell-text, .cell-note, .cell-goal, .cell-whatsapp) {
-  min-width: 150px;
-  white-space: normal;
-}
-
-@media (max-width: 1200px) {
-  .collection-list .table th,
-  .collection-list .table td {
-    padding-inline: 8px;
-  }
-
-  .collection-list .table .sort-column {
-    gap: 4px;
-  }
-
-  .collection-list .table td.cell-whatsapp {
-    min-width: 126px;
-  }
 }
 
 /* See ui/FoldedFilters.tsx. */
@@ -646,112 +330,27 @@ html[data-theme="dark"] {
   display: none;
 }
 
-/* On a phone this bar for ticked rows lies over the list even while none is ticked. */
-.collection-list__list-selection:not(:has(.list-selection)) {
+/* The app sends no email, so Payload's link for a new password leads nowhere. The gym's owner sets it under Staff. */
+.login__form a[href$="/forgot"] {
   display: none;
 }
 
-.gym-avatar {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--theme-elevation-900);
-  color: var(--theme-elevation-0);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-/* Navigation */
-
-.gym-nav {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  margin-bottom: calc(var(--base) * 0.8);
-  padding-bottom: calc(var(--base) * 0.8);
-  border-bottom: 1px solid var(--gym-line);
-}
-
-.gym-nav a,
-.gym-topnav a {
-  display: flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0 10px;
-  border-radius: 6px;
-  color: var(--gym-text);
-  font-size: 14px;
-  font-weight: 650;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.gym-nav a {
-  margin-inline: -10px;
-  font-size: 15px;
-}
-
-.gym-nav a:hover,
-.gym-topnav a:hover {
-  background: var(--theme-elevation-100);
-}
-
-.gym-nav a[aria-current="page"],
-.gym-topnav a[aria-current="page"] {
-  background: var(--theme-elevation-900);
-  color: var(--theme-elevation-0);
-}
-
-.gym-topnav {
-  display: flex;
-  gap: 4px;
-}
-
-/* Payload caps the top bar's action area at 300px on a tablet, which would cut the links off. */
-@media (min-width: 769px) {
-  .app-header__actions {
-    max-width: none;
-  }
-}
-
-/* Payload's own title for a measurement is the member's id. See records/RecordTitle.tsx. */
-.template-default:has(.collection-edit--measurements):not(:has(.gym-titled)) :is(.doc-header__title, .step-nav__last) {
-  visibility: hidden;
-}
-
-/* A long name in the path may not push the account button off a phone. */
+/* Two slips in Payload on a phone: a long name in the path pushes the account button off the screen, and the bar for
+   ticked rows lies over the list while none is ticked. */
 .app-header__step-nav-wrapper {
   flex-shrink: 1;
   min-width: 0;
   overflow: hidden;
 }
 
-/* On a phone the four screens are in the side menu only. */
-@media (max-width: 768px) {
-  .gym-topnav {
-    display: none;
-  }
+.collection-list__list-selection:not(:has(.list-selection)) {
+  display: none;
 }
 
-/* Payload's list and document headings take the display face too. */
-.list-header h1,
-.doc-header__title,
-.not-found h1,
-.dashboard h1 {
-  font-stretch: 112%;
-  font-weight: 760;
-  letter-spacing: -0.02em;
-}
-
-/* As far below the top bar as the headings of our own screens. */
-@media (min-width: 769px) {
-  .collection-list,
-  .doc-header {
-    margin-top: 24px;
-  }
+/* Payload takes the focus ring off plain links. Whoever uses the keyboard needs it on ours. */
+:is(.gym-page, .gym-overview, .gym-member, .gym-form, .gym-filters) :is(a, button, summary, input[type="checkbox"], [tabindex]):focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: var(--accessibility-outline-offset);
 }
 
 .visually-hidden {
@@ -763,14 +362,16 @@ html[data-theme="dark"] {
   white-space: nowrap;
 }
 
+/* Room for a finger */
 @media (max-width: 768px) {
-  .gym-btn,
-  .gym-chip {
-    min-height: 44px;
+  :is(.gym-page, .gym-member, .gym-dialog, .gym-filters) :is(.btn, .gym-chip) {
+    min-height: 40px;
   }
 
-  .gym-btn--small {
-    min-height: 38px;
+  :is(.gym-page, .gym-member, .gym-dialog, .gym-filters) a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
@@ -785,20 +386,4 @@ html[data-theme="dark"] {
   .template-default {
     display: block;
   }
-}
-
-/* Payload removes the focus ring from plain links. Keyboard users need it on ours. */
-.app-header a:focus-visible,
-.gym-page a:focus-visible,
-.collection-list a:focus-visible,
-.gym-receipt a:focus-visible,
-.search-filter__input:focus-visible {
-  outline: 3px solid var(--gym-p20);
-  outline-offset: 2px;
-}
-
-/* On a phone the keyboard reaches a menu button without a size, and the one on screen is skipped. */
-body:has(.template-default__nav-toggler:focus-visible) .app-header__mobile-nav-toggler {
-  outline: 3px solid var(--gym-p20);
-  outline-offset: 2px;
 }

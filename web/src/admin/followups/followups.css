@@ -1,71 +1,42 @@
 /* Follow-ups */
 
-.fu-layout {
-  display: grid;
-  gap: 24px;
-  align-items: start;
-}
-
 .fu-filters {
-  display: grid;
-  gap: 10px;
+  display: flex;
+  gap: calc(var(--base) * 0.5);
 }
 
-.fu-filters ul {
+.fu-filters .gym-select {
+  width: auto;
+  min-width: 0;
+}
+
+/* As the rows of Payload's lists */
+.fu-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.gym-card.fu-list {
-  margin: 0;
-  padding-block: 0;
-  list-style: none;
-}
-
 .fu-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px 16px;
-  padding-block: 14px;
-  border-top: 1px solid var(--gym-line);
+  gap: calc(var(--base) * 0.4) var(--base);
+  padding: calc(var(--base) * 0.6);
 }
 
-.fu-row:first-child {
-  border-top: 0;
+.fu-row:nth-child(odd) {
+  background: var(--theme-elevation-50);
 }
 
-.fu-row__text {
-  overflow-wrap: anywhere;
-}
-
-.fu-row__text p {
-  margin: 2px 0 0;
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.fu-row__text .gym-note {
-  font-size: 13px;
-}
-
-.fu-row__text .fu-row__name {
+.fu-row p {
   margin: 0;
-  font-size: 16px;
 }
 
-.fu-row__name a,
-.fu-side__name {
-  margin-right: 4px;
-  color: var(--gym-text);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.fu-row__name a:hover,
-.fu-side__name:hover {
-  text-decoration: underline;
+.fu-row__name {
+  color: var(--theme-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .fu-row__actions {
@@ -73,142 +44,30 @@
   flex-wrap: wrap;
   align-items: start;
   justify-content: end;
-  gap: 8px;
-}
-
-.fu-layout .gym-empty p {
-  margin: 0;
-}
-
-.fu-layout .gym-empty p:not(:last-child) {
-  margin-bottom: 12px;
-}
-
-.fu-layout .gym-empty .fu-clear:not(:last-child) {
-  margin-bottom: 6px;
-  color: var(--gym-text);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-/* Below the list on a narrow screen, so there is a way down to it. */
-.fu-jump {
-  color: var(--gym-text);
-  font-size: 14px;
-  font-weight: 650;
-  text-underline-offset: 4px;
-}
-
-/* Already looked after */
-
-.fu-side {
-  display: grid;
-  gap: var(--gym-gap);
-}
-
-.fu-side .gym-card {
-  display: grid;
-  align-content: start;
-  gap: 10px;
-}
-
-.fu-side__list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  font-size: 15px;
-  list-style: none;
-}
-
-.fu-side__list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-}
-
-.fu-side__list .gym-note {
-  display: block;
-  white-space: nowrap;
-}
-
-/* Beside a button there is less room. */
-.fu-side__list span > .gym-note {
-  white-space: normal;
-}
-
-.fu-side__day {
-  white-space: nowrap;
-}
-
-.fu-side__number {
-  margin: 0;
-  font-size: 26px;
-  font-stretch: 112%;
-  font-weight: 760;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  gap: calc(var(--base) * 0.4);
 }
 
 /* What did they say? */
 
 .fu-replies {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--base) * 0.4);
 }
 
-.gym-btn.fu-reply {
-  flex-direction: column;
-  align-items: start;
-  gap: 4px;
-  padding: 12px 14px;
-  font-size: 15px;
+/* Two classes, to win over the look of a single-line choice in admin.css. */
+.gym-chip.fu-reply {
+  display: grid;
+  padding: calc(var(--base) * 0.5);
   text-align: left;
   white-space: normal;
 }
 
-.fu-reply .gym-note {
-  font-weight: 400;
-}
-
-@media (min-width: 1100px) {
-  .fu-layout {
-    grid-template-columns: minmax(0, 1fr) 290px;
-  }
-
-  .fu-jump {
-    display: none;
-  }
-}
-
-@media (min-width: 600px) and (max-width: 1099px) {
-  .fu-side {
-    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  }
-
-  .fu-side > .gym-heading {
-    grid-column: 1 / -1;
-  }
-}
-
 @media (max-width: 768px) {
-  /* One line each, scrolled sideways by hand, so the list itself starts near the top. */
-  .fu-filters ul {
-    flex-wrap: nowrap;
-    margin-inline: calc(var(--gutter-h) * -1);
-    padding: 3px var(--gutter-h);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
   .fu-row {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .fu-row__actions {
-    grid-column: 2;
     justify-content: start;
   }
 }

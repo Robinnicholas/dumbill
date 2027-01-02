@@ -16,5 +16,5 @@ export async function WhatsAppCell({ payload, rowData }: Partial<DefaultServerCe
     loadFollowUpsForCell(payload),
   ]);
   const member = { id, name, phone, messagesOk: messagesOk === true, under18: under18 === true };
-  return <WhatsAppButton {...memberWhatsApp(member, followUps.get(id), gym, settings)} variant="small" />;
+  return <WhatsAppButton {...memberWhatsApp(member, followUps.get(id), gym, settings)} />;
 }

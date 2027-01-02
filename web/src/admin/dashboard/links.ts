@@ -2,21 +2,18 @@ import { DESK_ROLES, type Role } from "../../access/gym.ts";
 import { addDays } from "../../lib/dates.ts";
 import { indiaDayStart } from "../../lib/india.ts";
 import type { Day } from "../../lib/types.ts";
-import type { Filters, Method, Source } from "../../server/filters.ts";
+import type { Filters } from "../../server/filters.ts";
 import { listLink } from "../ui/links.ts";
 
 // Where each number and chart segment leads: the list of records behind it, with the same filters.
 // Payload's filters cannot express every definition. Where the list would show something else,
 // there is no link, or the link says what it opens.
-// Only the list of leads can be filtered by lead source: no other list knows which lead became the
-// member. So with that filter chosen, no function here gives a link but `leads`, and `notVisiting`, which names its members.
 // None of them sets a sort order: Payload would keep it as the reader's own choice for that list.
 
-// The trainer or plan of the member or plan term that a payment, plan term or check-in points at.
+// The trainer or plan of the member or plan term that a payment or plan term points at.
 // Each is also declared as a column on those collections (reachThrough in src/collections/fields.ts),
 // which is what lets Payload's filter panel show a condition on it.
 const MEMBER_TRAINER = "member.trainer";
-const MEMBER_PLAN = "member.plan";
 const TERM_PLAN = "membership.plan";
 
 const MOST_BY_NAME = 100;
@@ -46,26 +43,21 @@ export function dashboardLinks(filters: Filters, today: Day, role: Role) {
   const readsTerms = DESK_ROLES.includes(role);
   const termFilters = [...equals("plan", filters.plan), ...equals(MEMBER_TRAINER, filters.trainer)];
 
-  function payments(period: Period, more: { kind?: string; method?: Method; plan?: string | null } = {}): string | undefined {
-    if (filters.source) return undefined;
-    const plan = more.plan === undefined ? filters.plan : more.plan;
+  function payments(period: Period): string {
     return listLink("payments", [
       ["paidAt", "greater_than_equal", indiaDayStart(period.from).toISOString()],
       ["paidAt", "less_than", indiaDayStart(addDays(period.to, 1)).toISOString()],
-      ...equals("kind", more.kind),
-      ...equals("method", more.method ?? filters.method),
-      ...(plan === null ? ([["membership", "exists", false]] satisfies Conditions) : equals(TERM_PLAN, plan)),
+      ...equals(TERM_PLAN, filters.plan),
       ...equals(MEMBER_TRAINER, filters.trainer),
     ]);
   }
 
-  function leads(more: Conditions = [], source: Source | undefined = filters.source): string {
-    return listLink("leads", [...within("enquiredOn", filters), ...equals("source", source), ...more]);
+  function leads(more: Conditions = []): string {
+    return listLink("leads", [...within("enquiredOn", filters), ...more]);
   }
 
   /** Members joined in these days. With a plan filter it has to be the plan they joined on, which only the plan term knows. */
   function joined(period: Period): string | undefined {
-    if (filters.source) return undefined;
     if (!filters.plan) {
       return listLink("members", [...within("joinedOn", period), ...equals("trainer", filters.trainer)]);
     }
@@ -75,7 +67,6 @@ export function dashboardLinks(filters: Filters, today: Day, role: Role) {
 
   /** Members whose last plan ended in these days, before today. */
   function lapsed(period: Period): string | undefined {
-    if (filters.source) return undefined;
     const to = period.to < today ? period.to : addDays(today, -1);
     if (period.from > to) return undefined;
     return listLink("members", [
@@ -86,7 +77,6 @@ export function dashboardLinks(filters: Filters, today: Day, role: Role) {
   }
 
   function active(): ListLink | undefined {
-    if (filters.source) return undefined;
     const day = filters.to;
     if (day === today && !filters.plan) {
       return {
@@ -101,26 +91,16 @@ export function dashboardLinks(filters: Filters, today: Day, role: Role) {
     };
   }
 
-  function ended(): ListLink | undefined {
-    if (filters.source || !readsTerms) return undefined;
-    const to = filters.to < today ? filters.to : today;
-    return {
-      href: listLink("memberships", [...within("endsOn", { from: filters.from, to }), ["cancelledOn", "exists", false], ...termFilters]),
-      opens: "plans that ended in this period, renewed or not",
-    };
-  }
-
   /** Money due is worked out per plan term, so with a plan filter no list shows the same rows. */
   function moneyDue(): ListLink | undefined {
-    if (filters.source || filters.plan) return undefined;
+    if (filters.plan) return undefined;
     return {
       href: listLink("members", [["dueAmount", "greater_than", 0], ...equals("trainer", filters.trainer)]),
       opens: "members with money due",
     };
   }
 
-  function endingIn(days: number): ListLink | undefined {
-    if (filters.source) return undefined;
+  function endingIn(days: number): ListLink {
     return {
       href: listLink("members", [
         ...within("planEndsOn", { from: today, to: addDays(today, days) }),
@@ -140,16 +120,7 @@ export function dashboardLinks(filters: Filters, today: Day, role: Role) {
     return { href: listLink("members", [["id", "in", [...memberIds].sort().join(",")]]), opens: "these members" };
   }
 
-  function checkIns(): string | undefined {
-    if (filters.source) return undefined;
-    return listLink("attendance", [
-      ...within("day", filters),
-      ...equals(MEMBER_PLAN, filters.plan),
-      ...equals(MEMBER_TRAINER, filters.trainer),
-    ]);
-  }
-
-  return { payments, leads, joined, lapsed, active, ended, moneyDue, endingIn, notVisiting, checkIns };
+  return { payments, leads, joined, lapsed, active, moneyDue, endingIn, notVisiting };
 }
 
 export type DashboardLinks = ReturnType<typeof dashboardLinks>;

@@ -15,19 +15,16 @@ export function Measurements({ page: { measurements, member } }: { page: MemberP
   if (weight.length === 0 && waist.length === 0) return null;
 
   return (
-    <section className="gym-card gym-stack" aria-label="Measurements">
-      <h2 className="gym-heading">Measurements</h2>
-      <div className="gym-body">
-        <dl className="gym-facts">
-          <Latest label="Weight" unit="kg" readings={weight} />
-          <Latest label="Waist" unit="cm" readings={waist} />
-        </dl>
-        {weight.length >= ENOUGH_FOR_A_LINE ? <WeightLine readings={weight} /> : null}
-      </div>
-      <Link className="gym-btn gym-btn--quiet gym-btn--small gym-body__all" href={listLink("measurements", [["member", "equals", member.id]])}>
+    <>
+      <dl className="gym-facts">
+        <Latest label="Weight" unit="kg" readings={weight} />
+        <Latest label="Waist" unit="cm" readings={waist} />
+      </dl>
+      {weight.length >= ENOUGH_FOR_A_LINE ? <WeightLine readings={weight} /> : null}
+      <Link className="gym-link" href={listLink("measurements", [["member", "equals", member.id]])}>
         {measurements.length === 1 ? "See the measurement" : `All ${measurements.length} measurements`}
       </Link>
-    </section>
+    </>
   );
 }
 

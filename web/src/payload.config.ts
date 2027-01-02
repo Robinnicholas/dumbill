@@ -2,7 +2,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { buildConfig } from "payload";
-import { wording } from "./admin/wording.ts";
 import { Attendance } from "./collections/Attendance.ts";
 import { Contacts } from "./collections/Contacts.ts";
 import { Gyms } from "./collections/Gyms.ts";
@@ -32,7 +31,8 @@ export default buildConfig({
       robots: "noindex, nofollow",
       icons: [{ rel: "icon", type: "image/svg+xml", url: "/icon.svg" }],
     },
-    avatar: { Component: "/admin/nav/Avatar#Avatar" },
+    // Payload's own account icon. Its first choice, Gravatar, would send a fingerprint of every email address to another company.
+    avatar: "default",
     dateFormat: "d MMM yyyy, h:mm aaa",
     // In demo mode the login page arrives filled in with the owner's details, and with a real gym's database never.
     // Nobody is signed in automatically.
@@ -40,15 +40,13 @@ export default buildConfig({
       ? { email: process.env.DEMO_OWNER_EMAIL, password: process.env.DEMO_OWNER_PASSWORD, prefillOnly: true }
       : false,
     components: {
-      graphics: { Logo: "/admin/nav/Brand#Logo", Icon: "/admin/nav/Brand#Icon" },
-      afterLogin: ["/admin/nav/Brand#LoginHelp"],
       beforeNavLinks: ["/admin/nav/NavLinks#NavLinks"],
-      actions: ["/admin/nav/NavLinks#HeaderLinks"],
+      // The gym's numbers, above the cards of Payload's own dashboard.
+      beforeDashboard: ["/admin/dashboard/Overview#Overview"],
       views: {
-        dashboard: { Component: "/admin/views/Dashboard#Dashboard" },
         followUps: { Component: "/admin/views/FollowUps#FollowUps", path: "/follow-ups", meta: { title: "Follow-ups" } },
         leadBoard: { Component: "/admin/views/LeadBoard#LeadBoard", path: "/lead-board", meta: { title: "Lead board" } },
-        checkIn: { Component: "/admin/views/CheckIn#CheckIn", path: "/check-in", meta: { title: "Check-in desk" } },
+        checkIn: { Component: "/admin/views/CheckIn#CheckIn", path: "/check-in", meta: { title: "Check-in" } },
         receipt: { Component: "/admin/views/Receipt#Receipt", path: "/receipt/:id", meta: { title: "Receipt" } },
       },
     },
@@ -76,7 +74,8 @@ export default buildConfig({
       meta: { title: String(collection.labels?.plural ?? collection.slug[0].toUpperCase() + collection.slug.slice(1)) },
     },
   })),
-  i18n: { translations: wording },
+  // What a list shows in an empty cell, in place of "<No Lost Reason>".
+  i18n: { translations: { en: { general: { noLabel: "–" } } } },
   endpoints,
   db: postgresAdapter({
     idType: "uuid",

@@ -14,7 +14,7 @@ export const Members: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     group: "People",
-    defaultColumns: ["name", "phone", "plan", "planEndsOn", "dueAmount", "lastVisitOn", "trainer", "whatsapp"],
+    defaultColumns: ["name", "phone", "plan", "planEndsOn", "dueAmount", "whatsapp"],
     listSearchableFields: ["name", "phone"],
     components: { beforeListTable: ["/admin/members/MemberTabs#MemberTabs"] },
   },

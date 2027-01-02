@@ -8,6 +8,7 @@ import type { Day } from "../../lib/types.ts";
 import type { Lead } from "../../payload-types.ts";
 import { Choice } from "../members/Choice.tsx";
 import { FormDialog } from "../members/FormDialog.tsx";
+import { BUTTON } from "../ui/button.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import { shortDay } from "../ui/format.ts";
 import { STAGES, stageLabel, type Card, type Stage } from "./board.ts";
@@ -100,7 +101,7 @@ export function MoveDialog({ lead, today, onJoin, onSaved, onClose }: Props) {
     <Dialog title={`Move ${lead.name} to`} onClose={onClose}>
       <div className="lb-moves">
         {STAGES.filter(({ value }) => value !== lead.stage || value === "trial").map(({ value, label }) => (
-          <button key={value} type="button" className="gym-btn gym-btn--wide" disabled={busy} onClick={() => choose(value)}>
+          <button key={value} type="button" className={`${BUTTON} gym-wide`} disabled={busy} onClick={() => choose(value)}>
             {value === lead.stage ? "Another trial day" : label}
           </button>
         ))}

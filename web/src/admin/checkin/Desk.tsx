@@ -1,10 +1,12 @@
 "use client";
 
+import { Pill } from "@payloadcms/ui";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import type { Day } from "../../lib/types.ts";
 import type { CheckInResult } from "../../server/actions.ts";
 import { postAction } from "../ui/api.ts";
+import { BUTTON, MAIN_BUTTON } from "../ui/button.ts";
 import { formatPhone, rupees } from "../ui/format.ts";
 import { findMembers, onlyMatch, type Found, type Matches } from "./findMembers.ts";
 import { planStatus } from "./planStatus.ts";
@@ -143,7 +145,7 @@ export function Desk({ today, plans, paused, here, desk }: Props) {
           <span className="gym-label">Name or phone number</span>
           <input
             ref={box}
-            className="gym-input ci-search"
+            className="gym-input"
             type="search"
             autoComplete="off"
             autoFocus
@@ -166,7 +168,7 @@ export function Desk({ today, plans, paused, here, desk }: Props) {
       </p>
 
       {shown && shown.members.length > 0 ? (
-        <ul ref={list} className="gym-card ci-matches" aria-busy={busy !== null}>
+        <ul ref={list} className="ci-matches" aria-busy={busy !== null}>
           {shown.members.map((member) => {
             const status = planStatus(member, today, paused[member.id]);
             return (
@@ -177,13 +179,19 @@ export function Desk({ today, plans, paused, here, desk }: Props) {
                 </div>
                 <div className="ci-match__plan">
                   {member.plan ? <span>{plans[member.plan]}</span> : null}
-                  <span className={`gym-badge gym-badge--${status.tone}`}>{status.label}</span>
-                  {member.dueAmount ? <span className="gym-badge gym-badge--p15">{rupees(member.dueAmount)} due</span> : null}
-                  {here[member.id] ? <span className="gym-badge">Here since {here[member.id]}</span> : null}
+                  <Pill pillStyle={status.tone} size="small">
+                    {status.label}
+                  </Pill>
+                  {member.dueAmount ? (
+                    <Pill pillStyle="warning" size="small">
+                      {rupees(member.dueAmount)} due
+                    </Pill>
+                  ) : null}
+                  {here[member.id] ? <Pill size="small">Here since {here[member.id]}</Pill> : null}
                 </div>
                 <button
                   type="button"
-                  className={onlyMatch(shown) ? "gym-btn gym-btn--main" : "gym-btn"}
+                  className={onlyMatch(shown) ? MAIN_BUTTON : BUTTON}
                   disabled={busy !== null || refreshing}
                   onClick={() => onPress(member)}
                   aria-label={`Check in ${member.name}`}

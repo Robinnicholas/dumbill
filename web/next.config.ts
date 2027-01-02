@@ -1,8 +1,7 @@
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
-// cacheComponents is left off on purpose. The public pages read browser storage
-// and the back office reads the signed-in user's gym on every request.
+// cacheComponents is left off on purpose: the back office reads the signed-in user's gym on every request.
 const nextConfig: NextConfig = {
   turbopack: {
     rules: {

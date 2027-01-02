@@ -17,7 +17,7 @@ export const gym = {
     // Promises to the public. Agree each one with the owner first.
     firstMonth: [
       { when: "Day 1", what: "You meet your trainer, get measured and choose the days you'll train." },
-      { when: "Week 1", what: "You get a workout plan on your phone, with the weight you lifted last time." },
+      { when: "Week 1", what: "Your trainer writes your workout plan and goes through every exercise with you." },
       { when: "Any missed day", what: "Your trainer checks in. Travelling or busy? Pause your plan and lose no days." },
       { when: "Day 30", what: "We measure again and change the plan to match your progress." },
     ],

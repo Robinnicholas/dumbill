@@ -15,32 +15,29 @@ function labelOf(options: { label: string; value: string }[], value: string | nu
 /** The latest follow-ups. "Opened in WhatsApp" is all we know: whether it was sent is not recorded. */
 export function FollowUpLog({ page: { followUps, gym, member } }: { page: MemberPage }) {
   return (
-    <section className="gym-card gym-stack">
-      <h2 className="gym-heading">Recent follow-ups</h2>
+    <>
       {followUps.length === 0 ? (
-        <p className="gym-note">None so far. Member since {longDay(member.startedOn)}.</p>
+        <p className="gym-note">None so far.</p>
       ) : (
         <>
           <ul className="gym-log">
             {followUps.map((contact) => (
               <li key={contact.id}>
-                <span>
-                  {labelOf(CONTACT_KIND_OPTIONS, contact.kind)}{" "}
-                  {contact.reply ? <span className="gym-badge">{labelOf(REPLY_OPTIONS, contact.reply)}</span> : null}
-                </span>
-                <span className="gym-note">
+                {labelOf(CONTACT_KIND_OPTIONS, contact.kind)}
+                {contact.reply ? `: ${labelOf(REPLY_OPTIONS, contact.reply)}` : null}
+                <span className="gym-note gym-member__sub">
                   {labelOf(CHANNEL_OPTIONS, contact.channel)}, {longDay(contact.day)}
                   {contact.by ? `, ${gym.names.trainer(idOf(contact.by)).name}` : ""}
                 </span>
               </li>
             ))}
           </ul>
-          <Link className="gym-btn gym-btn--quiet gym-btn--small" href={listLink("contacts", [["member", "equals", member.id]])}>
+          <Link className="gym-link" href={listLink("contacts", [["member", "equals", member.id]])}>
             All follow-ups
           </Link>
         </>
       )}
-    </section>
+    </>
   );
 }
 
@@ -48,20 +45,14 @@ export function FollowUpLog({ page: { followUps, gym, member } }: { page: Member
 export function PlanAndPayments({ page: { terms, payments } }: { page: MemberPage }) {
   const refunded = new Set(payments.flatMap((payment) => (payment.refundOf ? [idOf(payment.refundOf)] : [])));
   return (
-    <div className="gym-member__columns">
-      <section className="gym-card gym-card--flush">
-        <h2 className="gym-heading gym-member__tablehead">Plans</h2>
-        {terms.length === 0 ? <p className="gym-empty">No plan bought yet.</p> : <Terms terms={terms.toReversed()} />}
-      </section>
-      <section className="gym-card gym-card--flush">
-        <h2 className="gym-heading gym-member__tablehead">Payments</h2>
-        {payments.length === 0 ? (
-          <p className="gym-empty">No payments yet.</p>
-        ) : (
-          <Payments payments={payments} terms={terms} refunded={refunded} />
-        )}
-      </section>
-    </div>
+    <>
+      {terms.length === 0 ? <p className="gym-note">No plan bought yet.</p> : <Terms terms={terms.toReversed()} />}
+      {payments.length === 0 ? (
+        <p className="gym-note">No payments yet.</p>
+      ) : (
+        <Payments payments={payments} terms={terms} refunded={refunded} />
+      )}
+    </>
   );
 }
 
@@ -116,7 +107,7 @@ function Payments({ payments, terms, refunded }: { payments: Payment[]; terms: T
       <table className="gym-table">
         <thead>
           <tr>
-            <th scope="col">For</th>
+            <th scope="col">Payment</th>
             <th scope="col" className="is-number">
               Amount
             </th>

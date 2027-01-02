@@ -7,7 +7,7 @@ export const Payments: CollectionConfig = {
   admin: {
     useAsTitle: "receiptNumber",
     group: "Money",
-    defaultColumns: ["receiptNumber", "paidAt", "member", "amount", "kind", "method", "receipt"],
+    defaultColumns: ["receiptNumber", "paidAt", "member", "amount", "method", "receipt"],
     listSearchableFields: ["receiptNumber", "member.name"],
     components: {
       beforeListTable: ["/admin/payments/PaymentTabs#PaymentTabs"],

@@ -1,13 +1,11 @@
 # Gym back office demo
 
-A demo for showing one gym owner: a back office on Payload CMS with a year of made-up data, beside the earlier clickable prototype. Every person, phone number and rupee in it is invented.
+A demo for showing one gym owner: a back office on Payload CMS with a year of made-up data, and the gym's public website. Every person, phone number and rupee in it is invented.
 
 | Address | What it is |
 |---|---|
-| `/admin` | The back office: dashboard, follow-ups, lead board, check-in desk, members, leads, payments |
-| `/` | The gym's public website (prototype) |
-| `/desk` | The earlier staff prototype, data in the browser only |
-| `/m` | The members' phone prototype, data in the browser only |
+| `/admin` | The back office, in Payload's own look: dashboard, follow-ups, check-in, members, leads, payments, plans, staff |
+| `/` | The gym's public website. Marketing only: what the gym offers, prices, and a form for a free trial |
 
 ## Start
 
@@ -56,15 +54,15 @@ To start from nothing: `dropdb gym_demo && createdb gym_demo && pnpm migrate && 
 
 A route that takes about ten minutes. The names are in the data after every seed.
 
-Before you start: seed, sign in as the owner, and put your own mobile number in Gym settings as the demo number. A list remembers the sorting and page size you last chose. Show `/admin` only. `/desk` and `/m` are the earlier prototype with other names and numbers, and beside the back office they look like a mistake.
-
-1. **Dashboard** (`/admin`). Revenue, members, leads and what to do today. Change the period, pick a trainer or a plan, and the numbers, charts and sentences follow. Every number opens the list behind it, with two exceptions. With a lead source chosen, only the leads and the members who stopped coming can be opened, because no other list knows the source. With a plan chosen, Money due opens no list, because the members list adds up what somebody owes on all their plans. The two Export buttons give the payments or the leads of the period as CSV.
-2. **Follow-ups.** The heaviest plate is the most urgent. Karthik Varma has been away 24 days and is the owner's call. Sneha Pillai (12 days) is a phone call. Farhan Sheikh (8 days) gets a message from his trainer, and Divya Ramesh missed one planned day. Priya Gupta's plan ends in 3 days and Sameer Khanna's today. Anjali Chopra owes ₹500. Joseph Mathew has not agreed to messages, so WhatsApp is switched off for him and a call is offered. Nobody is listed for resting on a day they never planned to train.
+Before you start: seed, sign in as the owner, and put your own mobile number in Gym settings as the demo number. A list remembers the sorting and page size you last chose. 
+0. **The website** (`/`), if you want to start there. Ask for a free trial with a made-up number: the request is in Leads at once, with the source Website.
+1. **Dashboard** (`/admin`). Four numbers, revenue over time, leads from enquiry to joining, and up to three sentences under "Worth a look". Change the period, pick a trainer or a plan, and they follow. Every number opens the list behind it, with one exception: with a plan chosen, Money due opens no list, because the members list adds up what somebody owes on all their plans. The two Export links give the payments or the leads of the period as CSV. Payload's own cards are below.
+2. **Follow-ups.** The most urgent is at the top. Karthik Varma has been away 24 days and is the owner's call. Sneha Pillai (12 days) is a phone call. Farhan Sheikh (8 days) gets a message from his trainer, and Divya Ramesh missed one planned day. Priya Gupta's plan ends in 3 days and Sameer Khanna's today. Anjali Chopra owes ₹500. Joseph Mathew has not agreed to messages, so WhatsApp is switched off for him and a call is offered. Nobody is listed for resting on a day they never planned to train.
 3. **WhatsApp.** Press it on any row: the message is written, you can edit it, and the button opens a chat in WhatsApp with the text typed in. The log then says "opened in WhatsApp", never "sent", because only you press send. To show it without messaging a made-up number, put your own Indian mobile number in Gym settings as the demo number: every button then opens a chat with you, and says so.
 4. **What the member said.** Note a call for Sneha Pillai and choose "Wants a pause": the plan pauses and its end moves. "Coming back" takes someone off the list for three days, "Wants a call" makes a call-back for their trainer, "No answer" brings them back tomorrow.
-5. **Lead board.** Tanvi Mehta is new from Instagram, Gokul Raj is overdue, Asha Kulkarni had a free trial yesterday, Kabir Anand has one tomorrow. Move a card, book a trial, or move one to Joined: the plan and first payment are taken in the same step, also in part.
-6. **Check-in desk.** Type the start of a name and press Enter. When several people match, choose with the arrow keys or type more. Try `imr` for Imran Hussain, whose plan ended two days ago (the visit is recorded and the desk is warned), and `anjali` for Anjali Chopra, who owes money.
-7. **A member's page.** Deepa Lal has a 33-week streak. Arjun Nair has measurements and a refunded session. Rohit Bhatt's plan was ended by a refund. Renew, take a part payment, pause, print a receipt.
+5. **Leads.** "Show as a board" puts the stages side by side. Tanvi Mehta is new from Instagram, Gokul Raj is overdue, Asha Kulkarni had a free trial yesterday, Kabir Anand has one tomorrow. Move a card, book a trial, or move one to Joined: the plan and first payment are taken in the same step, also in part.
+6. **Check-in.** Type the start of a name and press Enter. When several people match, choose with the arrow keys or type more. Try `imr` for Imran Hussain, whose plan ended two days ago (the visit is recorded and the desk is warned), and `anjali` for Anjali Chopra, who owes money.
+7. **A member's page.** What the desk needs is at the top; plans and payments, attendance, follow-ups and measurements fold out. Deepa Lal has a 33-week streak. Arjun Nair has measurements and a refunded session. Rohit Bhatt's plan was ended by a refund. Renew, take a part payment, pause, print a receipt.
 8. **Roles.** Sign in as Kavya at the front desk (no revenue), as Vikram, a trainer (no money anywhere), and as `owner@southside.test` (another gym, nothing of Northline).
 
 The three screens work on a phone-sized window, and in Payload's light and dark themes (account menu, top right).
@@ -75,14 +73,15 @@ The three screens work on a phone-sized window, and in Payload's light and dark 
 - Staff log in with a role, and each gym sees only its own records through the screens, REST and GraphQL.
 - Joining, renewing, part payments, refunds, receipts with running numbers, pauses, check-ins, the follow-up log and call-backs. Each change is one database transaction.
 - The follow-up list, from the rules in `src/lib/attention.ts`.
+- The free-trial form on the website. It adds a lead to the gym whose name is the one in `src/config/gym.ts` (or to the only gym there is). A number that is already known adds nothing twice, and the visitor sees the same answer. It takes at most 100 new requests a day.
 - Every dashboard number, from SQL in `src/server/reports.ts`. What each number means is written down in `../docs/metric-definitions.md`.
 
 **Not real, and not pretended:**
 - Nothing is sent. WhatsApp buttons open a chat with the text typed in; a person presses send. There is no WhatsApp Business API, no SMS and no email.
 - No online payments. Staff record what was paid and how.
-- Members do not log in. `/m` and `/desk` are the earlier prototype with its data in the browser; they do not read this database.
+- Members do not log in. That can come later.
 - One server on one computer: no hosting, no backups, no Google Sheets sync. The next section says what comes first.
-- The public website's prices and names come from `src/config/gym.ts`, not from the back office.
+- The public website's prices, names and opening hours come from `src/config/gym.ts`, not from the back office.
 - All data is invented. Do not enter real members' details into a demo.
 
 ## Before real members' data goes in
@@ -90,6 +89,9 @@ The three screens work on a phone-sized window, and in Payload's light and dark 
 The demo is safe to show on this computer. These are still missing before a gym's real records go in, or before the back office gets an address on the internet:
 
 - **The first gym.** Nobody can create a gym on the screens. Write a script that makes the gym and its owner in one step. While a gym has no staff yet, somebody who knows its id could register as its owner through Payload's "create first user" page.
+- **The website's own details.** The address, phone number, hours and prices in `src/config/gym.ts` are placeholders, so search engines are told not to list the site (`robots` in `src/app/(frontend)/layout.tsx`). Put in the real ones, then take that line out.
+- **Protection of the free-trial form.** Its daily limit keeps the lead list from filling up, but one person could use the limit up. Add a limit per network address.
+- **Email.** The app sends none, so Payload's link "Forgot password?" is hidden and the owner sets new passwords under Staff.
 - **Its own web address in `csrf`** (`src/payload.config.ts`). The list holds this computer's addresses only. At any other address every save would be treated as signed out.
 - **A login cookie that only travels over https.** Payload does not mark it as secure by itself.
 - **Security headers** in `next.config.ts`, for example against showing the back office inside somebody else's page.
@@ -105,7 +107,7 @@ The demo is safe to show on this computer. These are still missing before a gym'
 ```bash
 pnpm lint
 pnpm typecheck
-pnpm test            # 42 rule tests, then about 860 server tests against the database gym_demo_test
+pnpm test            # 42 rule tests, then about 850 server tests against the database gym_demo_test
 pnpm check:numbers   # every dashboard number against independently written SQL, on gym_demo
 pnpm build
 ```
@@ -120,8 +122,10 @@ pnpm build
 | `src/access/gym.ts` | The rules that keep each gym and each role to its own records |
 | `src/server/actions.ts` | Join, renew, pay, refund, pause, check in, follow up: the only code that writes money and attendance |
 | `src/server/reports.ts` | All dashboard SQL |
-| `src/lib/` | The follow-up, streak and plan rules, shared with the prototype |
-| `src/admin/` | The back office screens |
+| `src/server/website.ts` | What the website's form does |
+| `src/lib/` | The follow-up, streak and plan rules |
+| `src/admin/` | The gym's own screens inside Payload. They use Payload's buttons, labels and colours (`src/admin/styles/admin.css`) and set no theme of their own |
+| `src/app/(frontend)/` | The public website |
 | `src/seed/` | The demo data |
 | `src/migrations/` | The database schema. After `pnpm payload migrate:create`, write the new file's first import as `import { type MigrateDownArgs, type MigrateUpArgs, sql }`, which plain Node needs for the tests. If you make the first migration again, copy the index `leads_open_phone_idx` over by hand, in `up` and in `down`: Payload cannot describe it |
 | `tests/`, `checks/` | Server tests and the numbers check |

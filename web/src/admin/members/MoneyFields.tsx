@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { METHOD_OPTIONS } from "../../collections/fields.ts";
 import { wholeNumber } from "../../lib/numbers.ts";
+import { BUTTON } from "../ui/button.ts";
 import { rupees } from "../ui/format.ts";
 import { Choice } from "./Choice.tsx";
 import type { PlanChoice } from "./choices.ts";
@@ -99,10 +100,10 @@ export function SaleFields({ plans, sale, onChange }: { plans: PlanChoice[]; sal
       </div>
       {plan ? (
         <div className="gym-row">
-          <button type="button" className="gym-btn gym-btn--small" onClick={() => onChange({ ...sale, paid: String(toPay) })}>
+          <button type="button" className={BUTTON} onClick={() => onChange({ ...sale, paid: String(toPay) })}>
             Paid in full, {rupees(toPay)}
           </button>
-          <button type="button" className="gym-btn gym-btn--small" onClick={() => onChange({ ...sale, paid: "0" })}>
+          <button type="button" className={BUTTON} onClick={() => onChange({ ...sale, paid: "0" })}>
             Nothing yet
           </button>
         </div>

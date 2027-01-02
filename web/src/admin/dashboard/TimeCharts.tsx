@@ -47,29 +47,17 @@ function axisMoney(value: number, largest: number): string {
   return money(value);
 }
 
-const KINDS = [
-  { key: "new", label: "New members", tone: "new" },
-  { key: "renewal", label: "Renewals", tone: "renewal" },
-  { key: "other", label: "Other", tone: "other" },
-] as const;
-
+/** New plans, renewals and everything else together, with refunds taken off. */
 export function RevenueChart({ points, bucket, filters, today, role }: Props<RevenuePoint>) {
   if (points.length > MOST_STEPS) return <TooLong />;
   const links = dashboardLinks(filters, today, role);
   const periods = periodsOf(points, filters);
-  const series: Series[] = KINDS.map(({ key, label, tone }) => ({
-    label,
-    tone,
-    total: money(points.reduce((sum, point) => sum + point[key], 0)),
-    href: links.payments(filters, { kind: key }),
-  }));
   const steps: Step[] = points.map((point, i) => ({
     ...stepNames(periods[i], bucket, i),
-    values: KINDS.map(({ key }) => point[key]),
+    values: [point.new + point.renewal + point.other],
     href: links.payments(periods[i]),
-    hrefFor: (kind) => links.payments(periods[i], { kind: KINDS[kind].key }),
   }));
-  return <ColumnChart name="Revenue over time" series={series} steps={steps} write={money} writeAxis={axisMoney} totalLabel="Total" />;
+  return <ColumnChart name="Revenue over time" series={[{ label: "Revenue", tone: "main" }]} steps={steps} write={money} writeAxis={axisMoney} />;
 }
 
 export function MemberFlowChart({ points, bucket, filters, today, role }: Props<MemberFlowPoint>) {
@@ -78,8 +66,8 @@ export function MemberFlowChart({ points, bucket, filters, today, role }: Props<
   const periods = periodsOf(points, filters);
   const total = (key: "joined" | "lapsed") => count(points.reduce((sum, point) => sum + point[key], 0));
   const series: Series[] = [
-    { label: "Joined", tone: "new", total: total("joined"), href: links.joined(filters) },
-    { label: "Lapsed", tone: "lapsed", down: true, total: total("lapsed"), href: links.lapsed(filters) },
+    { label: "Joined", tone: "main", total: total("joined"), href: links.joined(filters) },
+    { label: "Lapsed", tone: "quiet", down: true, total: total("lapsed"), href: links.lapsed(filters) },
   ];
   const steps: Step[] = points.map((point, i) => ({
     ...stepNames(periods[i], bucket, i),

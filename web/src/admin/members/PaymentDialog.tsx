@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { wholeNumber } from "../../lib/numbers.ts";
 import { postAction, useRequestId } from "../ui/api.ts";
+import { BUTTON } from "../ui/button.ts";
 import { rupees } from "../ui/format.ts";
 import { Choice } from "./Choice.tsx";
 import { DoneDialog } from "./DoneDialog.tsx";
@@ -105,7 +106,7 @@ export function PaymentDialog({ member, unpaid, dueAmount, onSaved, onClose }: P
       <RupeesInput label="Amount, in rupees" value={amount} onChange={setAmount} />
       {max !== null ? (
         <div className="gym-row">
-          <button type="button" className="gym-btn gym-btn--small" onClick={() => setAmount(String(max))}>
+          <button type="button" className={BUTTON} onClick={() => setAmount(String(max))}>
             All of it, {rupees(max)}
           </button>
           {rupeesPaid > 0 && rupeesPaid <= max ? (

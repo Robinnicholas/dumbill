@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { diffDays } from "../../lib/dates.ts";
 import type { Day } from "../../lib/types.ts";
 import type { CheckInResult } from "../../server/actions.ts";
+import { BUTTON } from "../ui/button.ts";
 import { longDay, rupees } from "../ui/format.ts";
 import type { Found } from "./findMembers.ts";
 
@@ -20,11 +21,11 @@ export function Result({ member, result, today, at, desk }: Props) {
   // Trainers see no money.
   const due = desk ? result.dueAmount : 0;
   const endsSoon = !result.expired && member.planEndsOn !== null && diffDays(member.planEndsOn, today) <= 7;
-  const tone = result.expired ? "p25" : due > 0 || endsSoon ? "p15" : result.already ? "p20" : "p10";
+  const tone = result.expired ? "error" : due > 0 || endsSoon ? "warning" : "success";
   const page = `/admin/collections/members/${member.id}`;
 
   return (
-    <div className={`gym-card ci-result ci-result--${tone}`}>
+    <div className={`banner banner--type-${tone} ci-result`}>
       <p className="ci-result__title">
         {result.already ? `${member.name} was already checked in today${at ? `, at ${at}` : ""}` : `${member.name} is checked in`}
       </p>
@@ -50,7 +51,7 @@ function Note({ link, children }: { link?: { href: string; text: string }; child
     <div className="ci-result__note">
       <p>{children}</p>
       {link ? (
-        <Link className="gym-btn gym-btn--small" href={link.href} prefetch={false}>
+        <Link className={BUTTON} href={link.href} prefetch={false}>
           {link.text}
         </Link>
       ) : null}

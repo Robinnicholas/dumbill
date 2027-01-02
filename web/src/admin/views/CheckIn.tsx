@@ -17,7 +17,7 @@ export async function CheckIn(view: AdminViewServerProps) {
   // Signed out: the frame sends them to the login page.
   if (!user) {
     return (
-      <AdminPage view={view} title="Check-in desk">
+      <AdminPage view={view} title="Check-in">
         {null}
       </AdminPage>
     );
@@ -47,7 +47,7 @@ export async function CheckIn(view: AdminViewServerProps) {
   const { planned, came } = plannedToday(state);
 
   return (
-    <AdminPage view={view} title="Check-in desk">
+    <AdminPage view={view} title="Check-in">
       <div className="ci-layout">
         <Desk
           today={today}
@@ -67,7 +67,7 @@ export async function CheckIn(view: AdminViewServerProps) {
             </p>
           ) : null}
           {checkIns.length > 0 ? (
-            <div className="gym-card gym-card--flush gym-table-wrap">
+            <div className="gym-table-wrap">
               <table className="gym-table">
                 <thead>
                   <tr>
@@ -92,7 +92,7 @@ export async function CheckIn(view: AdminViewServerProps) {
               </table>
             </div>
           ) : (
-            <p className="gym-card gym-empty">Nobody has checked in yet today. The first member you check in appears here.</p>
+            <p className="gym-note">Nobody has checked in yet today.</p>
           )}
         </section>
       </div>

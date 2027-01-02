@@ -1,21 +1,19 @@
 import type { BeforeListTableServerProps, Where } from "payload";
 import { mergeListSearchAndWhere } from "payload/shared";
 import { hasRole, MONEY_ROLES } from "../../access/gym.ts";
-import { METHOD_OPTIONS } from "../../collections/fields.ts";
 import { weekStart } from "../../lib/dates.ts";
 import { indiaDay, indiaDayStart } from "../../lib/india.ts";
 import type { Day } from "../../lib/types.ts";
 import { listQuery, loadQuickFilters, type QuickFilterGroup } from "../members/quickFilters.ts";
 import { QuickFilters } from "../members/QuickFilters.tsx";
 import { rupees } from "../ui/format.ts";
-import "./payments.css";
 
 /** Paid on or after this day in India. */
 function since(day: Day): Where[] {
   return [{ paidAt: { greater_than_equal: indiaDayStart(day).toISOString() } }];
 }
 
-/** Quick filters above the payments list. Period, method and refunds can be combined: today's cash, for example. */
+/** Quick filters above the payments list. A period and refunds can be combined. */
 export async function PaymentTabs(list: BeforeListTableServerProps) {
   const { user } = list;
   if (!user) return null;
@@ -30,10 +28,6 @@ export async function PaymentTabs(list: BeforeListTableServerProps) {
         { key: "month", label: "This month", conditions: since(`${today.slice(0, 8)}01`) },
       ],
     },
-    {
-      name: "Payment method",
-      filters: METHOD_OPTIONS.map(({ label, value }) => ({ key: value, label, conditions: [{ method: { equals: value } }] })),
-    },
     // As text, for the same reason as the members list: Payload drops a filter whose value is the number 0.
     { name: "Refunds", filters: [{ key: "refunds", label: "Refunds", conditions: [{ amount: { less_than: "0" } }] }] },
   ];
@@ -45,8 +39,8 @@ export async function PaymentTabs(list: BeforeListTableServerProps) {
   return (
     <QuickFilters groups={shown}>
       {total === null ? null : (
-        <p className="gym-note gym-payments__total">
-          <strong>{total < 0 ? `−${rupees(-total)}` : rupees(total)}</strong> in this list, refunds taken off
+        <p>
+          <strong>{total < 0 ? `−${rupees(-total)}` : rupees(total)}</strong> <span className="gym-note">in this list, refunds taken off</span>
         </p>
       )}
     </QuickFilters>

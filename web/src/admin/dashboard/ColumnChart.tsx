@@ -5,15 +5,15 @@ import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEven
 import { columnPath, stack, ticksFor } from "./scale.ts";
 import { useWidth } from "./useWidth.ts";
 
-export type Tone = "new" | "renewal" | "other" | "lapsed";
+export type Tone = "main" | "quiet";
 
 export interface Series {
   label: string;
   tone: Tone;
   /** Drawn below the line instead of above it. */
   down?: boolean;
-  /** The total of the period, in words, beside the name. */
-  total: string;
+  /** The total of the period, in words, beside the name in the key. */
+  total?: string;
   href?: string;
 }
 
@@ -37,8 +37,6 @@ interface Props {
   steps: Step[];
   write: (value: number) => string;
   writeAxis: (value: number, largest: number) => string;
-  /** Heading of a last column that adds the series up. Leave out when the sum means nothing. */
-  totalLabel?: string;
 }
 
 const HEIGHT = 232;
@@ -51,10 +49,10 @@ const LABEL_ROOM = 52;
 const TIP_WIDTH = 190;
 
 /**
- * Columns over time, stacked by series. The pointer or the arrow keys pick a step and show its
+ * Columns over time, one series or two: one up and one down. The pointer or the arrow keys pick a step and show its
  * values; Enter or a click opens the records behind it. The same values are in the table below.
  */
-export function ColumnChart({ name, series, steps, write, writeAxis, totalLabel }: Props) {
+export function ColumnChart({ name, series, steps, write, writeAxis }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>(640);
   const [active, setActive] = useState<number | null>(null);
   // One step at a time is in the tab order; the arrow keys move between them.
@@ -77,7 +75,7 @@ export function ColumnChart({ name, series, steps, write, writeAxis, totalLabel 
   const peak = stacks.findIndex((s) => s.top === highest);
   // Below the line is either a second series, counted in plain numbers, or money given back, written with a minus.
   const twoSided = series.some((s) => s.down);
-  const peakText = peak >= 0 ? write(totalLabel ? totalOf(steps[peak]) : highest) : "";
+  const peakText = peak >= 0 ? write(highest) : "";
   const trough = lowest < 0 ? stacks.findIndex((s) => s.bottom === lowest) : -1;
   const troughText = write(twoSided ? -lowest : lowest);
   const current = Math.min(stop, steps.length - 1);
@@ -118,29 +116,29 @@ export function ColumnChart({ name, series, steps, write, writeAxis, totalLabel 
   }
 
   const describe = (step: Step) =>
-    `${step.title}: ${series.map((s, i) => `${s.label} ${write(step.values[i])}`).join(", ")}${
-      totalLabel ? `, ${totalLabel} ${write(totalOf(step))}` : ""
-    }`;
+    `${step.title}: ${series.map((s, i) => `${s.label} ${write(step.values[i])}`).join(", ")}`;
   const middle = (index: number) => LEFT + band * (index + 0.5);
 
   return (
     <>
-      <ul className="dash-legend">
-        {series.map((s) => (
-          <li key={s.label}>
-            <i className={`dash-key dash-key--${s.tone}`} aria-hidden />
-            {s.href ? (
-              <Link href={s.href} prefetch={false}>
-                {s.label} <strong>{s.total}</strong>
-              </Link>
-            ) : (
-              <span>
-                {s.label} <strong>{s.total}</strong>
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+      {series.length > 1 ? (
+        <ul className="dash-legend">
+          {series.map((s) => (
+            <li key={s.label}>
+              <i className={`dash-key dash-key--${s.tone}`} aria-hidden />
+              {s.href ? (
+                <Link href={s.href} prefetch={false}>
+                  {s.label} {s.total}
+                </Link>
+              ) : (
+                <span>
+                  {s.label} {s.total}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <div ref={ref} className="dash-plot">
         <svg
@@ -229,19 +227,10 @@ export function ColumnChart({ name, series, steps, write, writeAxis, totalLabel 
             <dl>
               {series.map((s, i) => (
                 <div key={s.label}>
-                  <dt>
-                    <i className={`dash-line dash-key--${s.tone}`} />
-                    {s.label}
-                  </dt>
+                  <dt>{s.label}</dt>
                   <dd>{write(steps[active].values[i])}</dd>
                 </div>
               ))}
-              {totalLabel ? (
-                <div>
-                  <dt>{totalLabel}</dt>
-                  <dd>{write(totalOf(steps[active]))}</dd>
-                </div>
-              ) : null}
             </dl>
           </div>
         ) : null}
@@ -259,11 +248,6 @@ export function ColumnChart({ name, series, steps, write, writeAxis, totalLabel 
                     {s.label}
                   </th>
                 ))}
-                {totalLabel ? (
-                  <th scope="col" className="is-number">
-                    {totalLabel}
-                  </th>
-                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -275,7 +259,6 @@ export function ColumnChart({ name, series, steps, write, writeAxis, totalLabel 
                       {write(value)}
                     </td>
                   ))}
-                  {totalLabel ? <td className="is-number">{write(totalOf(step))}</td> : null}
                 </tr>
               ))}
             </tbody>
@@ -284,10 +267,6 @@ export function ColumnChart({ name, series, steps, write, writeAxis, totalLabel 
       </details>
     </>
   );
-}
-
-function totalOf(step: Step): number {
-  return step.values.reduce((total, value) => total + value, 0);
 }
 
 /** The full-height area of one step: a link when there is a list behind it, otherwise something to focus. */

@@ -2,69 +2,54 @@
 
 .ci-layout {
   display: grid;
-  gap: 28px;
-  max-width: 860px;
+  gap: calc(var(--base) * 1.4);
+  max-width: 56rem;
 }
 
-.ci-desk {
+.ci-layout p {
+  margin: 0;
+}
+
+.ci-desk,
+.ci-today {
   display: grid;
-  gap: 14px;
-}
-
-.gym-input.ci-search {
-  min-height: 60px;
-  padding-inline: 18px;
-  font-size: 22px;
-  font-weight: 600;
-}
-
-.ci-search::placeholder {
-  color: var(--gym-muted);
+  gap: calc(var(--base) * 0.6);
 }
 
 .ci-desk [role="status"]:empty {
   display: none;
 }
 
-.ci-desk .ci-unclear {
-  margin: 0;
-  color: var(--gym-p15-text);
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.45;
+.ci-unclear {
+  color: var(--theme-warning-600);
 }
 
-/* Matches */
-
-.gym-card.ci-matches {
+.ci-matches {
   margin: 0;
-  padding-block: 0;
+  padding: 0;
   list-style: none;
 }
 
+/* As the rows of Payload's lists */
 .ci-matches li {
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) minmax(0, 1.6fr) auto;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 1.6fr) auto;
   align-items: center;
-  gap: 6px 16px;
-  padding-block: 12px;
-  border-top: 1px solid var(--gym-line);
-  font-size: 15px;
+  gap: calc(var(--base) * 0.3) var(--base);
+  padding: calc(var(--base) * 0.6);
 }
 
-.ci-matches li:first-child {
-  border-top: 0;
+.ci-matches li:nth-child(odd) {
+  background: var(--theme-elevation-50);
 }
 
 /* The row that Enter will check in. */
 .ci-matches li:has(button:focus-visible) {
-  background: var(--theme-elevation-50);
-  box-shadow: -16px 0 0 var(--theme-elevation-50), 16px 0 0 var(--theme-elevation-50);
+  background: var(--theme-elevation-100);
 }
 
 .ci-match__who {
   display: grid;
-  gap: 2px;
   overflow-wrap: anywhere;
 }
 
@@ -72,34 +57,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: calc(var(--base) * 0.4);
 }
 
-/* What the last check-in did */
+/* What the last check-in did, in Payload's Banner */
 
-.gym-card.ci-result {
+.ci-result {
   display: grid;
-  gap: 12px;
-  padding: 20px;
-  border-left-width: 8px;
-}
-
-.ci-result p {
+  gap: calc(var(--base) * 0.4);
   margin: 0;
 }
 
-.gym-card.ci-result--p10 { border-left-color: var(--gym-p10); }
-.gym-card.ci-result--p15 { border-left-color: var(--gym-p15); }
-.gym-card.ci-result--p20 { border-left-color: var(--gym-p20); }
-.gym-card.ci-result--p25 { border-left-color: var(--gym-p25); }
-
 .ci-result .ci-result__title {
-  font-size: 24px;
-  font-stretch: 112%;
-  font-weight: 760;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
+  font-weight: 600;
 }
 
 .ci-result__note {
@@ -107,26 +77,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  font-size: 16px;
-  line-height: 1.4;
-}
-
-/* Today */
-
-.ci-today {
-  display: grid;
-  gap: 10px;
-}
-
-.ci-today .gym-table a {
-  color: var(--gym-text);
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.ci-today .gym-table a:hover {
-  text-decoration: underline;
+  gap: calc(var(--base) * 0.4) var(--base);
 }
 
 @media (max-width: 768px) {
@@ -137,9 +88,5 @@
   .ci-match__plan {
     grid-row: 2;
     grid-column: 1 / -1;
-  }
-
-  .ci-result .ci-result__title {
-    font-size: 21px;
   }
 }

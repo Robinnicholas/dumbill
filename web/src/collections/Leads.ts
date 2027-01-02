@@ -60,7 +60,7 @@ export const Leads: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     group: "People",
-    defaultColumns: ["name", "phone", "source", "stage", "followUpOn", "enquiredOn", "owner", "whatsapp"],
+    defaultColumns: ["name", "phone", "source", "stage", "followUpOn", "whatsapp"],
     listSearchableFields: ["name", "phone"],
     components: { beforeListTable: ["/admin/leads/LeadTabs#LeadTabs"] },
   },

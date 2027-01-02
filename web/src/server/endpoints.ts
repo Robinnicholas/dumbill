@@ -2,6 +2,7 @@ import type { Endpoint, PayloadRequest } from "payload";
 import * as actions from "./actions.ts";
 import { exportEndpoints } from "./exports.ts";
 import { Refused } from "./input.ts";
+import { websiteEndpoint } from "./website.ts";
 
 type Action = (ctx: actions.Ctx, input: unknown) => Promise<unknown>;
 
@@ -34,4 +35,5 @@ export const endpoints: Endpoint[] = [
   post("contact", actions.logContact),
   post("outcome", actions.recordOutcome),
   ...exportEndpoints,
+  websiteEndpoint,
 ];

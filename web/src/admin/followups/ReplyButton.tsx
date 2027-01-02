@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { Day } from "../../lib/types.ts";
+import { BUTTON } from "../ui/button.ts";
 import { ReplyDialog, type Call, type Person } from "./ReplyDialog.tsx";
 
 interface Props {
@@ -21,7 +22,7 @@ export function ReplyButton({ label, person, today, call }: Props) {
   return (
     <>
       {/* Not disabled while the list loads again: that would take the keyboard focus away. */}
-      <button type="button" className="gym-btn gym-btn--small" onClick={() => !refreshing && setOpen(true)} aria-label={`${label}: ${person.name}`}>
+      <button type="button" className={BUTTON} onClick={() => !refreshing && setOpen(true)} aria-label={`${label}: ${person.name}`}>
         {label}
       </button>
       {open ? (

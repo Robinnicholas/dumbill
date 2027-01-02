@@ -6,7 +6,8 @@ export const Pauses: CollectionConfig = {
   slug: "pauses",
   admin: {
     useAsTitle: "member",
-    group: "Activity",
+    // Reached from a member's page. Left out of the menu and the dashboard's cards.
+    group: false,
     defaultColumns: ["member", "from", "until"],
     listSearchableFields: ["member.name"],
     components: { beforeListTable: ["/admin/ui/FoldedFilters#FoldedFilters"], views: { edit: { root: { Component: "/admin/records/ActivityRecords#PauseRecord" } } } },

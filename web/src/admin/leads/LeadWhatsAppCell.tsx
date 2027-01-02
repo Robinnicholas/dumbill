@@ -31,7 +31,7 @@ export async function LeadWhatsAppCell({ payload, rowData }: Partial<DefaultServ
         demoNumber: settings.demoWhatsappNumber,
         log: { leadId: lead.id, kind: "enquiry" as const },
       };
-  return <WhatsAppButton {...props} variant="small" />;
+  return <WhatsAppButton {...props} />;
 }
 
 /** For a lead with no follow-up due today. */

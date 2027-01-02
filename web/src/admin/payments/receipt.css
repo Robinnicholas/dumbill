@@ -7,9 +7,7 @@
 
 .gym-receipt__gym {
   font-size: 20px;
-  font-stretch: 118%;
-  font-weight: 780;
-  letter-spacing: -0.02em;
+  font-weight: 600;
 }
 
 .gym-receipt__number strong {
@@ -24,12 +22,12 @@
   gap: 16px;
   margin-block: 20px;
   padding-block: 14px;
-  border-block: 1px solid var(--gym-line);
+  border-block: 1px solid var(--theme-border-color);
 }
 
 .gym-receipt__amount strong {
-  font-size: 30px;
-  font-weight: 780;
+  font-size: 24px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 

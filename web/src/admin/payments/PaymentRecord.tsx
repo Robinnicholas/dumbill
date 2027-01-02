@@ -4,6 +4,7 @@ import { hasRole, MONEY_ROLES } from "../../access/gym.ts";
 import { METHOD_OPTIONS } from "../../collections/fields.ts";
 import { indiaDay } from "../../lib/india.ts";
 import { RecordPage } from "../records/RecordPage.tsx";
+import { MAIN_BUTTON } from "../ui/button.ts";
 import { loadReceipt } from "./loadReceipt.ts";
 import { receiptLink } from "./receiptLink.ts";
 import { ReceiptSheet } from "./ReceiptSheet.tsx";
@@ -36,7 +37,7 @@ export async function PaymentRecord({ doc, initPageResult }: DocumentViewServerP
               otherPaid={term?.otherPaid ?? 0}
             />
           ) : null}
-          <Link className="gym-btn gym-btn--main" href={receiptLink(payment.id)}>
+          <Link className={MAIN_BUTTON} href={receiptLink(payment.id)}>
             Print receipt
           </Link>
         </>

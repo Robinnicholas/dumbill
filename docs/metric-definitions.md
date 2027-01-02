@@ -4,6 +4,16 @@ The dashboard, the tests and the `psql` checks all work from this page. If a num
 
 All SQL for these lives in `web/src/server/reports.ts`.
 
+## What the dashboard shows
+
+The dashboard is kept small on purpose. It shows:
+
+- Owner and manager: revenue collected, active members, leads, money due; revenue over time; the lead funnel; insights 1 to 3.
+- Front desk and trainers: active members, new members, leads, plans ending in 7 days; members joined against lapsed; the lead funnel; insight 1 without the money.
+- Filters: date range, plan and trainer. Lead source and payment method work in the two exports only, by their URL.
+
+Everything else on this page is worked out and tested in the same way, and is on no screen now: conversion, renewal rate, plans ending in 30 days as a number, revenue by plan, method and lead source, leads by source, busy hours, renewal by trainer.
+
 ## Words used below
 
 - **Today** is the calendar day in India (`Asia/Kolkata`) at the moment the page is built.
@@ -13,7 +23,7 @@ All SQL for these lives in `web/src/server/reports.ts`.
   - "Last month" (`range=last-month`) is compared with the whole month before it. December is compared with 1 to 30 November.
   - A custom range is always compared with the same number of days before it, also when its days happen to be a month.
 
-  When the previous period would begin before the gym's first plan started (the earliest `memberships.starts_on`), the gym has no full period to compare with: the screen says from which day its records begin, and shows no change and no rise-or-fall insight. The functions still return the previous values.
+  When the previous period would begin before the gym's first plan started (the earliest `memberships.starts_on`), the gym has no full period to compare with: the screen says "No full period before" in place of the change. The functions still return the previous values.
 - A `to` after today is read as today, and a `from` before 2000-01-01 as 2000-01-01.
 - **Plan term** is one row of `memberships`: one plan bought once. A renewal is a new row. A plan term refunded before its first day (`cancelled_on` before `starts_on`) never ran: it keeps its row, but it is left out wherever this page says plan term. It covers no day, renews nothing, and does not lapse. Its payment and its refund stay in revenue.
 - **A member's lead source** is the `source` of the lead that became that member: the lead of the same gym whose `member_id` is the member. If more than one lead points at the member, only one counts: the one that closed first (earliest `closed_on`, a lead with none last; then earliest `enquired_on`, again with none last; then smallest `id`). The filter and every grouping read the source the same way (`MEMBER_SOURCE` in `reports.ts`), as a lookup for each member and not a join, so two leads cannot make a payment, a plan or a check-in appear twice. So a member has one lead source or none, and nothing is counted twice. A member with no such lead has none, shown as "Not recorded". It is never guessed from anything else.
@@ -31,7 +41,7 @@ All SQL for these lives in `web/src/server/reports.ts`.
 | Lead source | `source=walk-in`, `website`, `phone`, `instagram`, `referral`, `google` | For numbers about leads, `leads.source`. For numbers about members, plans, money and check-ins, the member's lead source (above): members with none drop out when a source is chosen |
 | Payment method | `method=cash`, `upi`, `card`, `bank` | `payments.method` |
 
-A filter changes only the numbers it can apply to. A panel that a chosen filter cannot apply to says so ("Not affected by: lead source").
+A filter changes only the numbers it can apply to. A number or panel that the chosen plan or trainer cannot apply to says so ("Not filtered by plan or trainer").
 
 | Number or chart | Date range | Plan | Trainer | Lead source | Payment method |
 |---|---|---|---|---|---|
@@ -42,9 +52,8 @@ A filter changes only the numbers it can apply to. A panel that a chosen filter 
 | Renewal rate | yes | yes | yes | yes | no |
 | Money due; plans ending in 7 and 30 days | no: always as of today | yes | yes | yes | no |
 | Busy hours | yes | yes | yes | yes | no |
-| Act today | no | no | no | no | no |
 
-In every row but the leads row, "lead source" means the member's lead source. Act today is the follow-up list for today and takes no filter; the panel says so.
+In every row but the leads row, "lead source" means the member's lead source. The line "people to follow up today" takes no filter: it is the whole follow-up list.
 
 ## Headline numbers
 
@@ -65,7 +74,7 @@ In every row but the leads row, "lead source" means the member's lead source. Ac
 **Leads.** Leads whose `enquired_on` is in the period.
 - Source filter: `leads.source`.
 
-**Lead-to-member conversion.** Of the leads counted above, the share whose `stage` is `joined`. Shown as a percentage with both counts. It follows the enquiry date: a lead who enquired in the period and joined after it still counts as joined. The lead board counts differently, on purpose: its "Joined" column shows leads by the day they joined (`closed_on` in the last 30 days), whenever they enquired. So "Joined 13 in the last 30 days" on the board and "12 of 37 joined" here can both be right. The lead funnel panel says so.
+**Lead-to-member conversion.** Of the leads counted above, the share whose `stage` is `joined`. Shown as a percentage with both counts. It follows the enquiry date: a lead who enquired in the period and joined after it still counts as joined. The lead board counts differently, on purpose: its "Joined" column shows leads by the day they joined (`closed_on` in the last 30 days), whenever they enquired. So "Joined 13 in the last 30 days" on the board and "12 of 37 joined" here can both be right.
 
 **Renewal rate.** Take the plan terms that are not cancelled (`cancelled_on is null`) and whose `ends_on` is in the period and not after today. A term counts as renewed when the same member has another plan term that starts after this one started (`starts_on` is later). The rate is renewed ÷ ended, shown with both counts.
 - Plan filter: the plan of the term that ended. Trainer filter: the member's trainer. Source filter: the member's lead source.
@@ -81,7 +90,7 @@ In every row but the leads row, "lead source" means the member's lead source. Ac
 
 **Steps on time charts.** A period of up to 31 days is drawn by day, up to 182 days by week (Monday to Sunday), longer by month. Each step is named by the first of its days that lies inside the period, so a first week cut short on a Wednesday is named by that Wednesday. The first and last steps only hold days inside the period. Steps with nothing in them are still returned, with zeros.
 
-**Revenue over time.** Revenue collected (above), per step, split by `payments.kind`: `new`, `renewal`, `other`. A refund carries the kind of the payment it gives back.
+**Revenue over time.** Revenue collected (above), per step, worked out by `payments.kind`: `new`, `renewal`, `other`. A refund carries the kind of the payment it gives back. The chart shows the three together, so a step with more refunds than payments goes below zero.
 
 **Revenue by plan.** Revenue collected, grouped by the plan of the payment's plan term. Payments with no plan term form one group, "Other sales". Groups that come to zero are left out.
 
@@ -94,7 +103,7 @@ In every row but the leads row, "lead source" means the member's lead source. Ac
 - Contacted: `contacted_on` is filled in.
 - Trial booked: `trial_on` is filled in.
 - Joined: `stage = 'joined'`.
-- Lost: `stage = 'lost'`, shown beside the funnel, not as a step.
+- Lost: `stage = 'lost'`, given beside the funnel, not as a step. The dashboard leaves it out.
 
 The steps are not strictly nested: a walk-in can join without a trial.
 
@@ -112,7 +121,7 @@ The steps are not strictly nested: a walk-in can join without a trial.
 
 An insight says something the tiles and charts above do not show at a glance. Each is one sentence built from the filtered numbers, and states the numbers it rests on. Rules for all of them:
 - No sentence says why something happened, and none gives advice the data cannot support.
-- An insight that does not pass its own sample rule below is left out. When none passes, the panel says there is not enough data in this period. It never shows filler.
+- An insight with nothing to say is left out. When none is left, so is the panel. It never shows filler.
 - Nothing with money is shown to the front desk or to trainers.
 - They are listed in the order below, and each links to the list behind it where a list can show the same records.
 
@@ -131,12 +140,10 @@ Given: how many different members, and what their plans are worth: the sum of `p
 
 **3. Old money due** (`oldMoneyDue`). Money due (as defined above, per plan term) on terms sold more than 30 days ago (`sold_on < today - 30`), and how many different members owe it. Given beside all money due. Same filters as money due. Shown when the old amount is above zero. Owner and manager only.
 
-**4. Revenue for each paying member, by lead source.** From "Revenue by lead source": amount ÷ members for each source, in the period. It is not what a member is worth over their whole time at the gym. "Not recorded" is not a source and is left out. The source with the highest value is named with its amount and member count, beside the lowest. Shown when at least two sources have 10 or more paying members each in the period; only those sources are compared. Left out when the highest and the lowest come to the same whole rupee. Not shown when a source filter is chosen. Owner and manager only.
+## Renewal by trainer
 
-**5. Renewal by trainer** (`renewalByTrainer`). The renewal rate (as defined above), worked out for each trainer's members separately (`members.trainer_id` as recorded now; only staff of this gym). Every filter of the renewal rate applies: date range, plan, source, and trainer, which leaves that one trainer. Shown when at least two trainers each have 20 or more ended plans in the period; only those trainers are listed, highest rate first, each with both counts. Not shown when a trainer filter is chosen.
-
-**6. Quietest hours.** From busy hours, with all weekdays added together by hour of the day. The gym keeps no opening hours on record, so the hours in use are read from the check-ins: from the first to the last hour that holds at least 1% of the period's check-ins. Within them, the three hours in a row with the fewest check-ins are named, with their count and share of all check-ins. Shown when the period has at least 200 check-ins and the hours in use are at least 6. If two stretches tie, the earlier one is named.
+`renewalByTrainer`: the renewal rate (as defined above), worked out for each trainer's members separately (`members.trainer_id` as recorded now; only staff of this gym). Every filter of the renewal rate applies: date range, plan, source, and trainer, which leaves that one trainer.
 
 ## Who sees what
 
-Revenue, revenue charts (by lead source too), money due, the money insights and the payments export are for the owner and the manager. The front desk and trainers get the same page without them.
+Revenue, money due, the money insights and the payments export are for the owner and the manager. The front desk and trainers get the same page without them, and their queries are not run.

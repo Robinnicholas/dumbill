@@ -1,6 +1,7 @@
 import { Link } from "@payloadcms/ui";
 import type { DocumentViewServerProps } from "payload";
 import type { Member, Plan, User } from "../../payload-types.ts";
+import { BUTTON } from "../ui/button.ts";
 import { dayTime, endedEarly, longDay, neverRan, rupees, termDates } from "../ui/format.ts";
 import { RecordPage } from "./RecordPage.tsx";
 import { Row } from "./Row.tsx";
@@ -27,7 +28,7 @@ export async function TermRecord({ doc, initPageResult }: DocumentViewServerProp
       list={{ label: "Plans sold", href: "/admin/collections/memberships" }}
       title={`${plan} for ${member.name}`}
       actions={
-        <Link className="gym-btn" href={`/admin/collections/members/${member.id}`}>
+        <Link className={BUTTON} href={`/admin/collections/members/${member.id}`}>
           Open member
         </Link>
       }

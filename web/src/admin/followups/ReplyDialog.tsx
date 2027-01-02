@@ -137,7 +137,7 @@ export function ReplyDialog({ person, today, call, onSaved, onClose }: Props) {
 
 function Answer({ label, effect, disabled, onClick }: { label: string; effect: string; disabled: boolean; onClick: () => void }) {
   return (
-    <button type="button" className="gym-btn fu-reply" disabled={disabled} onClick={onClick}>
+    <button type="button" className="gym-chip fu-reply" disabled={disabled} onClick={onClick}>
       {label}
       <span className="gym-note">{effect}</span>
     </button>

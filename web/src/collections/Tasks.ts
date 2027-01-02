@@ -6,7 +6,7 @@ import { staffField } from "./staffField.ts";
 
 export const Tasks: CollectionConfig = {
   slug: "tasks",
-  admin: { useAsTitle: "text", group: "Activity", defaultColumns: ["text", "member", "assignee", "createdOn", "done"], listSearchableFields: ["text", "member.name"] },
+  admin: { useAsTitle: "text", group: false, defaultColumns: ["text", "member", "assignee", "createdOn", "done"], listSearchableFields: ["text", "member.name"] },
   defaultSort: "-createdOn",
   lockDocuments: false,
   access: {

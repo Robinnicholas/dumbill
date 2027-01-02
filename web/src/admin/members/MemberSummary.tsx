@@ -1,9 +1,11 @@
+import { Collapsible, Pill } from "@payloadcms/ui";
 import type { UIFieldServerProps } from "payload";
+import type { ReactNode } from "react";
 import { isPaused } from "../../lib/attention.ts";
 import { diffDays } from "../../lib/dates.ts";
 import { streakOf } from "../../lib/streak.ts";
+import type { PillTone } from "../checkin/planStatus.ts";
 import { clock, longDay, plural, rupees } from "../ui/format.ts";
-import { Plate } from "../ui/Plate.tsx";
 import { last30Days } from "./attendance.ts";
 import { AttendanceStrip } from "./AttendanceStrip.tsx";
 import { loadPlanChoices } from "./choices.ts";
@@ -14,27 +16,19 @@ import { Measurements } from "./Measurements.tsx";
 import { memberWhatsApp } from "./whatsApp.ts";
 import "./members.css";
 
-/** The top of a member's page: how they stand, what the desk can do about it, and the history behind it. */
+/** The top of a member's page: how they stand, what the desk can do about it, and the history behind it, folded. */
 export async function MemberSummary({ id, req }: UIFieldServerProps) {
   if (!id || !req.user) return null;
   const page = await loadMember(req, req.user, String(id));
   if (!page) return null;
-  const { today, desk, gym, settings, member, item, planEndsOn, covers, terms, payments } = page;
+  const { today, desk, gym, settings, member, item, planEndsOn, covers, terms, measurements } = page;
   const unpaid = terms.find((term) => term.due > 0);
 
   return (
     <div className="gym-member">
       <section className="gym-card gym-stack" aria-label="Membership">
         <Facts page={page} />
-        {item ? (
-          <div className="gym-member__today">
-            <Plate weight={item.weight} count={item.count} unit={item.unit} small />
-            <div>
-              <p className="gym-heading">On today&apos;s follow-up list</p>
-              <p>{[item.reason, ...item.also].join(" ")}</p>
-            </div>
-          </div>
-        ) : null}
+        {item ? <p>To follow up today: {[item.reason, ...item.also].join(" ")}</p> : null}
         <MemberActions
           member={{ id: member.id, name: member.name }}
           today={today}
@@ -46,7 +40,6 @@ export async function MemberSummary({ id, req }: UIFieldServerProps) {
                   plans: await loadPlanChoices(req.payload, req.user),
                   unpaid: unpaid ? { plan: unpaid.plan, amount: unpaid.due } : null,
                   dueAmount: member.dueAmount,
-                  lastReceipt: payments[0]?.receiptNumber ?? null,
                 }
               : null
           }
@@ -54,44 +47,66 @@ export async function MemberSummary({ id, req }: UIFieldServerProps) {
         />
       </section>
 
-      <div className="gym-member__columns">
-        <section className="gym-card gym-stack">
-          <h2 className="gym-heading">Attendance</h2>
-          <AttendanceStrip member={member} covers={covers} today={today} />
-          <Streak page={page} />
-        </section>
+      {desk ? (
+        <Folded title="Plans and payments">
+          <PlanAndPayments page={page} />
+        </Folded>
+      ) : null}
+      <Folded title="Attendance" note={`${plural(last30Days(member, covers, today).visits, "visit")} in the last 30 days`}>
+        <AttendanceStrip member={member} covers={covers} today={today} />
+        <Streak page={page} />
+      </Folded>
+      <Folded title="Follow-ups">
         <FollowUpLog page={page} />
-      </div>
-
-      <Measurements page={page} />
-      {desk ? <PlanAndPayments page={page} /> : null}
-      <h2 className="gym-heading gym-member__details">Member details</h2>
+      </Folded>
+      {measurements.length > 0 ? (
+        <Folded title="Measurements">
+          <Measurements page={page} />
+        </Folded>
+      ) : null}
     </div>
   );
 }
 
-function statusOf({ member, planEndsOn, today }: MemberPage): { label: string; note?: string; tone: string } {
-  if (!planEndsOn) return { label: "No plan yet", tone: "p15" };
+/** A part of the history in Payload's own folding block. It starts folded. */
+function Folded({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <Collapsible
+      initCollapsed
+      header={
+        <span>
+          {title} {note ? <span className="gym-note">{note}</span> : null}
+        </span>
+      }
+    >
+      <div className="gym-stack">{children}</div>
+    </Collapsible>
+  );
+}
+
+function statusOf({ member, planEndsOn, today }: MemberPage): { label: string; note?: string; tone: PillTone } {
+  if (!planEndsOn) return { label: "No plan yet", tone: "warning" };
   const pause = member.pauses.find((p) => p.from <= today && today <= p.until);
-  if (pause) return { label: "Paused", note: `Until ${longDay(pause.until)}`, tone: "p20" };
+  if (pause) return { label: "Paused", note: `Until ${longDay(pause.until)}`, tone: "light-gray" };
   const left = diffDays(planEndsOn, today);
-  if (left < 0) return { label: "Lapsed", note: `For ${plural(-left, "day")}`, tone: "p25" };
-  if (left === 0) return { label: "Ends today", tone: "p15" };
-  return { label: left <= 7 ? "Ending soon" : "Current", note: `${plural(left, "day")} left`, tone: left <= 7 ? "p15" : "p10" };
+  if (left < 0) return { label: "Lapsed", note: `For ${plural(-left, "day")}`, tone: "error" };
+  if (left === 0) return { label: "Ends today", tone: "warning" };
+  return { label: left <= 7 ? "Ending soon" : "Current", note: `${plural(left, "day")} left`, tone: left <= 7 ? "warning" : "success" };
 }
 
 function Facts({ page }: { page: MemberPage }) {
-  const { member, today, desk, planEndsOn, planName, covers, checkedInAt } = page;
+  const { member, today, desk, planEndsOn, planName, checkedInAt } = page;
   const status = statusOf(page);
   const lastVisit = member.visits.at(-1);
-  const month = last30Days(member, covers, today);
 
   return (
     <dl className="gym-facts">
       <div>
         <dt>Status</dt>
         <dd>
-          <span className={`gym-badge gym-badge--${status.tone}`}>{status.label}</span>
+          <Pill pillStyle={status.tone} size="small">
+            {status.label}
+          </Pill>
         </dd>
         {status.note ? <dd className="gym-note">{status.note}</dd> : null}
       </div>
@@ -119,11 +134,6 @@ function Facts({ page }: { page: MemberPage }) {
           <dd className="gym-note">{longDay(lastVisit)}</dd>
         ) : null}
       </div>
-      <div>
-        <dt>Last 30 days</dt>
-        <dd>{plural(month.visits, "visit")}</dd>
-        {member.under18 ? null : <dd className="gym-note">{plural(month.planned, "planned day")}</dd>}
-      </div>
     </dl>
   );
 }
@@ -149,7 +159,7 @@ function Streak({ page: { member, planEndsOn, today } }: { page: MemberPage }) {
   const reached = streak.due.map((reward) => `${reward.name} (${reward.weeks} weeks)`);
 
   return (
-    <div className="gym-streak">
+    <div>
       <p>
         <strong>{plural(streak.weeks, "week")} on routine.</strong>{" "}
         {plural(streak.done, "visit")} this week, {plural(streak.target, "day")} planned.

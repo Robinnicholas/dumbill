@@ -16,7 +16,8 @@ export const Contacts: CollectionConfig = {
   labels: { singular: "Follow-up", plural: "Follow-up log" },
   admin: {
     useAsTitle: "member",
-    group: "Activity",
+    // Reached from a member's page. Left out of the menu and the dashboard's cards.
+    group: false,
     defaultColumns: ["day", "member", "lead", "kind", "channel", "reply", "by"],
     listSearchableFields: ["member.name", "lead.name"],
     components: { beforeListTable: ["/admin/ui/FoldedFilters#FoldedFilters"], views: { edit: { root: { Component: "/admin/records/ActivityRecords#FollowUpRecord" } } } },

@@ -22,13 +22,8 @@ import { FollowUpRecord as FollowUpRecord_7768dad5b5b2a8e4f01a88fbb28c1fc2 } fro
 import { PauseRecord as PauseRecord_7768dad5b5b2a8e4f01a88fbb28c1fc2 } from '../../../admin/records/ActivityRecords'
 import { MeasurementTitle as MeasurementTitle_711f578dea25975486a1344ab52552c5 } from '../../../admin/records/MeasurementTitle'
 import { AccountTitle as AccountTitle_073e3f5c287386389436c0238e398889 } from '../../../admin/records/RecordTitle'
-import { Avatar as Avatar_895401c294a20963d6cead151ea1cf7f } from '../../../admin/nav/Avatar'
-import { Icon as Icon_f18942a9dc2de8f40f8494968bd8cbcc } from '../../../admin/nav/Brand'
-import { Logo as Logo_f18942a9dc2de8f40f8494968bd8cbcc } from '../../../admin/nav/Brand'
-import { HeaderLinks as HeaderLinks_06a91e7ab1ac609554cf02af32b10756 } from '../../../admin/nav/NavLinks'
-import { LoginHelp as LoginHelp_f18942a9dc2de8f40f8494968bd8cbcc } from '../../../admin/nav/Brand'
+import { Overview as Overview_12a3379e9abaf4ee3a50c1820ae551b0 } from '../../../admin/dashboard/Overview'
 import { NavLinks as NavLinks_06a91e7ab1ac609554cf02af32b10756 } from '../../../admin/nav/NavLinks'
-import { Dashboard as Dashboard_c7d7fc284b3b0552574b75a0421f4260 } from '../../../admin/views/Dashboard'
 import { FollowUps as FollowUps_0d6f290d46142cff665603e7c44fe66d } from '../../../admin/views/FollowUps'
 import { LeadBoard as LeadBoard_4398f0a9032c203d128560645bb3ae15 } from '../../../admin/views/LeadBoard'
 import { CheckIn as CheckIn_9a87eaaf56861a307decb6455eadfa9b } from '../../../admin/views/CheckIn'
@@ -61,13 +56,8 @@ export const importMap = {
   "/admin/records/ActivityRecords#PauseRecord": PauseRecord_7768dad5b5b2a8e4f01a88fbb28c1fc2,
   "/admin/records/MeasurementTitle#MeasurementTitle": MeasurementTitle_711f578dea25975486a1344ab52552c5,
   "/admin/records/RecordTitle#AccountTitle": AccountTitle_073e3f5c287386389436c0238e398889,
-  "/admin/nav/Avatar#Avatar": Avatar_895401c294a20963d6cead151ea1cf7f,
-  "/admin/nav/Brand#Icon": Icon_f18942a9dc2de8f40f8494968bd8cbcc,
-  "/admin/nav/Brand#Logo": Logo_f18942a9dc2de8f40f8494968bd8cbcc,
-  "/admin/nav/NavLinks#HeaderLinks": HeaderLinks_06a91e7ab1ac609554cf02af32b10756,
-  "/admin/nav/Brand#LoginHelp": LoginHelp_f18942a9dc2de8f40f8494968bd8cbcc,
+  "/admin/dashboard/Overview#Overview": Overview_12a3379e9abaf4ee3a50c1820ae551b0,
   "/admin/nav/NavLinks#NavLinks": NavLinks_06a91e7ab1ac609554cf02af32b10756,
-  "/admin/views/Dashboard#Dashboard": Dashboard_c7d7fc284b3b0552574b75a0421f4260,
   "/admin/views/FollowUps#FollowUps": FollowUps_0d6f290d46142cff665603e7c44fe66d,
   "/admin/views/LeadBoard#LeadBoard": LeadBoard_4398f0a9032c203d128560645bb3ae15,
   "/admin/views/CheckIn#CheckIn": CheckIn_9a87eaaf56861a307decb6455eadfa9b,

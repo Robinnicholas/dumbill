@@ -1,11 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
-import { METHOD_OPTIONS, SOURCE_OPTIONS } from "../../collections/fields.ts";
+import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { filtersToQuery, RANGES, type Filters, type RangeId } from "../../server/filters.ts";
 import type { Day } from "../../lib/types.ts";
-import { methodLabel, rangeLabel, sourceLabel } from "./labels.ts";
+import { BUTTON } from "../ui/button.ts";
 
 interface Choice {
   id: string;
@@ -17,23 +16,18 @@ interface Props {
   today: Day;
   plans: Choice[];
   trainers: Choice[];
-  /** The payment method only changes revenue, so it is offered only to roles that see revenue. */
-  showMethod: boolean;
   children: ReactNode;
 }
-
-const DEFAULT_RANGE: RangeId = "30d";
 
 /**
  * The dashboard's filters and everything they change. A choice goes into the URL, and the server
  * sends the page back with new numbers. Until then the old ones stay in place, dimmed.
  */
-export function FilterShell({ filters: loaded, today, plans, trainers, showMethod, children }: Props) {
+export function FilterShell({ filters: loaded, today, plans, trainers, children }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [filters, showFilters] = useOptimistic(loaded);
   const [choosingDates, setChoosingDates] = useState(false);
-  const bar = useRef<HTMLDivElement>(null);
 
   function apply(next: Filters) {
     const query = filtersToQuery(next);
@@ -43,7 +37,7 @@ export function FilterShell({ filters: loaded, today, plans, trainers, showMetho
     });
   }
 
-  function set(key: "plan" | "trainer" | "source" | "method", value: string) {
+  function set(key: "plan" | "trainer", value: string) {
     apply({ ...filters, [key]: value || undefined });
   }
 
@@ -53,20 +47,11 @@ export function FilterShell({ filters: loaded, today, plans, trainers, showMetho
     if (value !== "custom") apply({ ...filters, range: value as RangeId });
   }
 
-  /** The button that was pressed goes away with its filter, so the keyboard moves to the filter itself. */
-  function clear(name: string, next: Filters) {
-    if (name === "range") setChoosingDates(false);
-    apply(next);
-    bar.current?.querySelector<HTMLSelectElement>(`select[name="${name}"]`)?.focus();
-  }
-
   const custom = choosingDates || filters.range === "custom";
-  const active = activeFilters(filters, plans, trainers);
-  const unfiltered: Filters = { from: filters.from, to: filters.to, range: DEFAULT_RANGE };
 
   return (
     <>
-      <div ref={bar} className="dash-filters gym-no-print" role="group" aria-label="Filters">
+      <div className="dash-filters" role="group" aria-label="Filters">
         <Select label="Period" name="range" value={custom ? "custom" : filters.range} onChange={pickRange}>
           {RANGES.map((range) => (
             <option key={range.id} value={range.id}>
@@ -83,16 +68,6 @@ export function FilterShell({ filters: loaded, today, plans, trainers, showMetho
           <option value="">All trainers</option>
           <Choices list={trainers} chosen={filters.trainer} />
         </Select>
-        <Select label="Lead source" name="source" value={filters.source ?? ""} onChange={(value) => set("source", value)}>
-          <option value="">All sources</option>
-          <Options list={SOURCE_OPTIONS} />
-        </Select>
-        {showMethod ? (
-          <Select label="Payment method" name="method" value={filters.method ?? ""} onChange={(value) => set("method", value)}>
-            <option value="">All methods</option>
-            <Options list={METHOD_OPTIONS} />
-          </Select>
-        ) : null}
         {custom ? (
           <form
             className="dash-dates"
@@ -105,44 +80,22 @@ export function FilterShell({ filters: loaded, today, plans, trainers, showMetho
               apply({ ...filters, range: "custom", from: String(data.get("from")), to: String(data.get("to")) });
             }}
           >
-            <label className="gym-field">
-              <span className="gym-label">From</span>
+            <label>
+              From
               <input className="gym-input" type="date" name="from" defaultValue={loaded.from} autoFocus={choosingDates} min="2000-01-01" max={today} required />
             </label>
-            <label className="gym-field">
-              <span className="gym-label">To</span>
+            <label>
+              To
               <input className="gym-input" type="date" name="to" defaultValue={loaded.to} min="2000-01-01" max={today} required />
             </label>
-            <button type="submit" className="gym-btn">
-              Show these dates
+            <button type="submit" className={BUTTON}>
+              Show
             </button>
           </form>
         ) : null}
       </div>
 
-      {active.length > 0 ? (
-        <ul className="gym-chips dash-active" aria-label="Active filters">
-          {active.map(({ name, text, cleared }) => (
-            <li key={name}>
-              <button type="button" className="gym-chip dash-chip" onClick={() => clear(name, cleared)}>
-                {text}
-                <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-                  <path d="M2 2l8 8M10 2l-8 8" />
-                </svg>
-                <span className="visually-hidden">. Remove this filter</span>
-              </button>
-            </li>
-          ))}
-          {active.length > 1 ? (
-            <li>
-              <button type="button" className="gym-btn gym-btn--quiet gym-btn--small" onClick={() => clear("range", unfiltered)}>
-                Clear all filters
-              </button>
-            </li>
-          ) : null}
-        </ul>
-      ) : null}
-      <p className="dash-status" role="status">
+      <p className="visually-hidden" role="status">
         {pending ? "Updating the numbers…" : ""}
       </p>
 
@@ -151,19 +104,6 @@ export function FilterShell({ filters: loaded, today, plans, trainers, showMetho
       </div>
     </>
   );
-}
-
-/** Every chosen filter in words, each with the filters that are left once it is removed. */
-function activeFilters(filters: Filters, plans: Choice[], trainers: Choice[]) {
-  const named = (list: Choice[], id: string) => list.find((choice) => choice.id === id)?.name ?? "not found";
-  const active: { name: string; text: string; cleared: Filters }[] = [];
-  const { range, plan, trainer, source, method } = filters;
-  if (range !== DEFAULT_RANGE) active.push({ name: "range", text: rangeLabel(filters), cleared: { ...filters, range: DEFAULT_RANGE } });
-  if (plan) active.push({ name: "plan", text: `Plan: ${named(plans, plan)}`, cleared: { ...filters, plan: undefined } });
-  if (trainer) active.push({ name: "trainer", text: `Trainer: ${named(trainers, trainer)}`, cleared: { ...filters, trainer: undefined } });
-  if (source) active.push({ name: "source", text: `Lead source: ${sourceLabel(source)}`, cleared: { ...filters, source: undefined } });
-  if (method) active.push({ name: "method", text: `Payment method: ${methodLabel(method)}`, cleared: { ...filters, method: undefined } });
-  return active;
 }
 
 interface SelectProps {
@@ -176,21 +116,10 @@ interface SelectProps {
 
 function Select({ label, name, value, onChange, children }: SelectProps) {
   return (
-    <label className="gym-field">
-      <span className="gym-label">{label}</span>
-      <select className="gym-select" name={name} value={value} onChange={(event) => onChange(event.target.value)}>
-        {children}
-      </select>
-    </label>
+    <select className="gym-select" aria-label={label} name={name} value={value} onChange={(event) => onChange(event.target.value)}>
+      {children}
+    </select>
   );
-}
-
-function Options({ list }: { list: { label: string; value: string }[] }) {
-  return list.map((option) => (
-    <option key={option.value} value={option.value}>
-      {option.label}
-    </option>
-  ));
 }
 
 /** Plans or trainers by name. An old link can name one that is gone; it stays visible so it can be cleared. */
